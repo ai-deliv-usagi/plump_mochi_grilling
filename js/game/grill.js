@@ -176,11 +176,11 @@ function burst(slot) {
   const at = pointOn(mochi, 0.5);
   scatterCrumbs(at, 26, clamp(mochi.cm / 11, 1, 2.6), true);
   disposeMochi(mochi);
-  popAt('パァン！', at, clamp(26 + mochi.cm, 34, 64), '#ff6a4a');
   for (const other of game.slots) {
     if (other.mochi) push(other.mochi, other, slot, 0.5);
   }
-  loseLife(at);
+  const isSafe = loseLife(at);
+  if (!isSafe) popAt('パァン！', at, clamp(26 + mochi.cm, 34, 64), '#ff6a4a');
 }
 
 // 大餅の前に、残っている餅を全部タワーへ送る

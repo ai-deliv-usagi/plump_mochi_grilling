@@ -5,6 +5,10 @@
   --red: #d8321f;
   --red-dark: #7a1a10;
   --yellow: #ffd23c;
+  /* 端末の日本語フォントを必ず後ろに付ける */
+  --font-text: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  /* 極太で漢字がつぶれやすいので、大きな見出しと数字だけに使う */
+  --font-big: "Dela Gothic One", "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
@@ -14,7 +18,7 @@ body {
   background: #141a3c;
   color: var(--paper);
   color-scheme: dark;
-  font: 700 16px/1.5 "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  font: 700 16px/1.5 var(--font-text);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -29,7 +33,7 @@ canvas {
 }
 [hidden] { display: none !important; }
 .big {
-  font-family: "Dela Gothic One", "Hiragino Sans", sans-serif;
+  font-family: var(--font-big);
   font-weight: 400;
   line-height: 1.05;
 }
@@ -51,6 +55,7 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid #fff; outline-offs
   background: var(--red);
   color: #fff;
   font-size: 26px;
+  font-weight: 900;
   min-height: 64px;
   padding: 10px 48px;
   box-shadow: 0 5px 0 var(--red-dark);
@@ -69,14 +74,16 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid #fff; outline-offs
   pointer-events: none;
   text-shadow: 0 2px 0 #0007, 0 0 14px #0006;
 }
-#height { font-size: clamp(38px, 11vw, 64px); }
+#height { font-size: clamp(30px, 9vw, 60px); white-space: nowrap; }
 #status { display: grid; justify-items: end; gap: 4px; }
-#timer { font-size: clamp(34px, 9vw, 52px); }
-#timer small { font-size: .5em; margin-left: 2px; }
+#timer { font-size: clamp(30px, 8vw, 50px); white-space: nowrap; }
+#timer small { font: 900 20px/1 var(--font-text); margin-left: 3px; }
 #timer.hot { color: var(--yellow); }
 #konro {
-  font-size: 15px;
-  background: #0007;
+  font-size: 17px;
+  font-weight: 900;
+  white-space: nowrap;
+  background: #000a;
   border-radius: 99px;
   padding: 5px 14px;
   text-shadow: none;

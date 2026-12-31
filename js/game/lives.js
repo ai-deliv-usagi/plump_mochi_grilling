@@ -1,13 +1,13 @@
 // 破裂のダメージと、ライフがなくなったときの大爆発。
-import { LIVES } from '../core/config.js';
+import { FREE_BURSTS, LIVES } from '../core/config.js';
 import { THREE } from '../core/renderer.js';
 import { game } from '../core/state.js';
 import { calm, rnd } from '../core/utils.js';
 import { addPuff, scatterCrumbs } from '../scene/effects.js';
 import { kadomatsu, launchKadomatsu } from '../scene/garden.js';
 import { konroParts, launchKonro, setDamage } from '../scene/konro.js';
-import { playBurst, playExplosion } from '../ui/audio.js';
-import { showFlash, showLives } from '../ui/hud.js';
+import { playBurst, playExplosion, tone } from '../ui/audio.js';
+import { popCenter, showFlash, showLives } from '../ui/hud.js';
 import { disposeMochi } from './mochi.js';
 
 const EXPLOSION_TIME = 1.6; // 爆発を見せる秒数
@@ -21,12 +21,16 @@ export function showKonro() {
 
 export function restoreLives() {
   game.lives = LIVES;
+  game.freeBursts = FREE_BURSTS;
   game.slowTime = 0;
   showKonro();
 }
 
+// 「セーフ！」で済んだら true を返す
 export function loseLife(at) {
-  game.lives--;
+  const isSafe = game.freeBursts > 0;
+  if (isSafe) game.freeBursts--;
+  else game.lives--;
   game.streak = Math.floor(game.streak / 2);
   game.slowTime = 1.1;
   game.shake = 0.5;
@@ -34,12 +38,19 @@ export function loseLife(at) {
   for (let i = 0; i < 8; i++) {
     addPuff(at, i % 2 ? 0xff7a2a : 0x5a4a48, { size: 2.2, life: 0.8, rise: 2.5, spread: 1 });
   }
+  if (isSafe) {
+    playBurst();
+    popCenter('セーフ！', [0.16, 56, 110], '#fff');
+    tone(520, 780, 0.25, 0.4, 'triangle', 0.15);
+    return true;
+  }
   if (game.lives <= 0) {
     explode();
-    return;
+    return false;
   }
   showKonro();
   playBurst();
+  return false;
 }
 
 function explode() {

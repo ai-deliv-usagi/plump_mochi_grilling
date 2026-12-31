@@ -1,5 +1,5 @@
 // 画面の文字とボタンの表示。ゲームの状態は変えない。
-import { RIVALS, SHARE_URL, TIME_LIMIT } from '../core/config.js';
+import { RESULT_LOCK, RIVALS, SHARE_URL, TIME_LIMIT } from '../core/config.js';
 import { THREE } from '../core/renderer.js';
 import { $, calm, clamp, formatHeight, storage } from '../core/utils.js';
 import { camera } from '../scene/camera.js';
@@ -86,4 +86,6 @@ export function showResultScreen(total) {
 
   $('hud').hidden = $('mute').hidden = true;
   $('result').hidden = false;
+  $('result').inert = true;
+  setTimeout(() => { $('result').inert = false; }, RESULT_LOCK * 1000);
 }

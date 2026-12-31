@@ -1,4 +1,4 @@
-import { LIVES } from './config.js';
+import { FREE_BURSTS, LIVES } from './config.js';
 
 // 複数のファイルから読み書きするゲームの状態。
 // 1つのファイルでしか使わない値は、そのファイルの中に置く。
@@ -15,6 +15,7 @@ export const game = {
   streak: 0, // 「ギリ！」の連続数
   growth: 1, // 巨大化の倍率
   lives: LIVES,
+  freeBursts: FREE_BURSTS, // 「セーフ！」で済む残り回数
   round: 1, // 時間とともに上がる難しさ
 
   slots: [], // 網の上の6か所。slot.mochi に焼いている餅が入る

@@ -8,6 +8,7 @@ export const renderer = new THREE.WebGLRenderer({ canvas: $('canvas'), antialias
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 
 export const scene = new THREE.Scene();

@@ -6,14 +6,19 @@ import { tone } from '../ui/audio.js';
 import { coolMochi, disposeMochi } from './mochi.js';
 
 const BASE_Y = -1.5;
-const PILE_Y = 1.02; // 台の上面
+const PILE_Y = 1.62; // 台の上面
+const VISIBLE_HEIGHT = 4; // プレイ中に台の上へ出しておく高さ
 
 export const tower = new THREE.Group();
-tower.position.set(2.7, BASE_Y, -6.5);
+tower.position.set(2.5, BASE_Y, -9);
 scene.add(tower);
 const lacquer = material('#c8232c', { roughness: 0.3 });
-addMesh(new THREE.BoxGeometry(2.2, 0.14, 2.2), lacquer, 0, 0.95, 0, tower);
-addMesh(new THREE.BoxGeometry(1.5, 0.9, 1.5), lacquer, 0, 0.45, 0, tower);
+const gold = material('#e9b93a', { roughness: 0.35 });
+const paper = material('#ffffff');
+addMesh(new THREE.BoxGeometry(2.2, 1.3, 2.2), lacquer, 0, 0.65, 0, tower);
+addMesh(new THREE.BoxGeometry(3.7, 0.24, 3), lacquer, 0, 1.4, 0, tower);
+addMesh(new THREE.BoxGeometry(3.8, 0.08, 3.1), gold, 0, 1.54, 0, tower);
+addMesh(new THREE.BoxGeometry(3.3, 0.04, 2.6), paper, 0, 1.6, 0, tower);
 const pile = new THREE.Group();
 pile.position.y = PILE_Y;
 tower.add(pile);
@@ -31,8 +36,11 @@ function createMikan() {
 }
 const mikan = createMikan();
 
+// 台の上面より下は描かない
+const cutBelowStand = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -(BASE_Y + PILE_Y))];
+
 let stack = []; // { mochi, cm, y }
-let sink = 0; // プレイ中は台ごと地面に沈めて、てっぺんを画面に入れておく
+let sink = 0; // プレイ中は餅を台の中へ沈めて、てっぺんを画面に入れておく
 let jolt = 0; // 積んだときの揺れ
 
 export const lastPiece = () => stack[stack.length - 1];
@@ -56,7 +64,7 @@ function land(mochi) {
   mochi.group.rotation.set(0, rnd(0, 6), 0);
   mochi.thin = Math.min(1, (mochi.isBoss ? 3 : 1.9) / mochi.bubble.scale.x); // 太すぎる餅は細くする
   mochi.bounce = 1;
-  coolMochi(mochi);
+  coolMochi(mochi, cutBelowStand);
   pile.add(mochi.group);
   const cm = mochi.cm * mochi.squash;
   stack.push({ mochi, cm, y });
@@ -75,7 +83,7 @@ export function updateFlying(dt) {
     mochi.progress += dt * (mochi.isBoss ? 1.5 : 2.6);
     const t = clamp(mochi.progress);
     const arc = 1 - (1 - t) ** 2;
-    const goalY = tower.position.y + PILE_Y + towerHeight();
+    const goalY = BASE_Y + pile.position.y + towerHeight();
     group.position.set(
       lerp(from.x, tower.position.x, arc),
       lerp(from.y, goalY, arc) + Math.sin(t * 3.14) * 2.6,
@@ -100,15 +108,15 @@ export function updateTower(dt) {
   const { clock } = game;
   const height = towerHeight();
   jolt *= Math.exp(-dt * 3);
-  sink += ((isEnding() || game.screen === 'title' ? 0 : Math.max(0, height - 3.6)) - sink) * approach(5, dt);
-  tower.position.y = BASE_Y - sink;
+  sink += ((isEnding() || game.screen === 'title' ? 0 : Math.max(0, height - VISIBLE_HEIGHT)) - sink) * approach(5, dt);
+  pile.position.y = PILE_Y - sink;
   for (const { mochi, cm, y } of stack) {
     mochi.bounce *= Math.exp(-dt * 6);
     const up = y / Math.max(height, 1); // 上の餅ほど大きく揺れる
     mochi.group.position.x = Math.sin(clock * 1.5 + y * 0.35) * 0.12 * up + Math.sin(clock * 16 + y) * jolt * 0.1 * up;
     const wide = (1 + mochi.bounce * 0.3) * mochi.thin;
     mochi.group.scale.set(wide, (1 - mochi.bounce * 0.35) * mochi.squash, wide);
-    mochi.group.visible = isEnding() || y + cm * 0.1 > sink - 1; // 地面の下は描かない
+    mochi.group.visible = y + cm * 0.1 > sink; // 全部沈んだ餅は描かない
   }
 }
 
@@ -131,7 +139,7 @@ export function dropMikan(since, dt) {
 
 export function raiseTower() {
   sink = 0;
-  tower.position.y = BASE_Y;
+  pile.position.y = PILE_Y;
 }
 
 export function resetTower() {

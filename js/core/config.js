@@ -8,8 +8,8 @@ export const BOSS_AT = 50; // 大餅の準備に入る時刻（秒）
 export const PLATES = [[0, 2], [7, 3], [20, 4]]; // [開始秒, 同時に焼く数]
 export const COOK_TIME = 4.2; // 破裂するまでの基本の秒数
 export const SPEED_UP = 1; // 終盤にどれだけ速くなるか（1で約2倍）
-export const EASY_TIME = 9; // 開始からこの秒数までは、ゆっくり焼ける
-export const EASY_SPEED = 0.5; // 開始直後の焼ける速さ（1でふつう）
+export const EASY_TIME = 18; // 開始からこの秒数までは、ゆっくり焼ける
+export const EASY_SPEED = 0.2; // 開始直後の焼ける速さ（1でふつう）
 export const MIN_PUFF = 0.35; // これよりふくらんでいない餅は取れない（0〜1）
 
 // ---- 「ギリ！」を続けたときの巨大化 ----
@@ -21,8 +21,10 @@ export const BOSS_GROW = 7.5; // ふくらむ速さ
 
 // ---- ライフ ----
 export const LIVES = 3; // 爆発するまでの破裂回数。コンロの壊れ方は3回前提
+export const FREE_BURSTS = 1; // コンロが壊れずに済む、最初の破裂の回数
 
 // ---- 結果画面 ----
+export const RESULT_LOCK = 0.8; // 出てからボタンが効くまでの秒数（連打の誤タップよけ）
 export const SHARE_URL = ''; // Xシェアの文に付けるURL。空なら付かない
 export const RIVALS = [ // [高さm, 名前]。低い順に並べる
   [0.3, '猫'],

@@ -76,6 +76,7 @@ function burstBoss() {
   disposeMochi(boss);
   popCenter('パァァン！', [0.15, 50, 100], '#ff6a4a');
   finishBoss();
+  game.freeBursts = 0; // 大餅の破裂に「セーフ！」はない
   loseLife(at);
 }
 
