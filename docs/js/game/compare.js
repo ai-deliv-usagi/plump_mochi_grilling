@@ -1,4 +1,4 @@
-// スコアの高さを、身近なもの1つと比べた言葉にする。
+// スコアの高さを、身近なもの1つと比べる。
 import { THINGS } from '../core/config.js';
 
 const ALMOST = 0.92; // 相手の高さのこの割合より低いと「あと少しで」
@@ -11,9 +11,10 @@ export function compareHeight(cm) {
     const ratio = Math.max(score, 0.01) / height;
     return Math.abs(Math.log(ratio)) + (ratio < ALMOST ? SHORT_PENALTY : 0);
   };
-  const [height, name] = THINGS.reduce((best, thing) => (distance(thing) < distance(best) ? thing : best));
+  const [height, name, image] = THINGS.reduce((best, thing) => (distance(thing) < distance(best) ? thing : best));
   const ratio = score / height;
-  if (ratio < ALMOST) return `あと少しで${name}`;
-  if (ratio > OVER) return `${name}を超えた`;
-  return `ほぼ${name}くらい`;
+  let text = `ほぼ${name}くらい`;
+  if (ratio < ALMOST) text = `あと少しで${name}`;
+  if (ratio > OVER) text = `${name}を超えた`;
+  return { text, name, image, cm: height };
 }

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="200" viewBox="0 0 156 200">
+  <rect x="76" y="0" width="4" height="44" rx="0" fill="#c79a3a" />
+  <rect x="70" y="6" width="16" height="3" rx="1" fill="#e2b84a" /><rect x="70" y="12" width="16" height="3" rx="1" fill="#e2b84a" /><rect x="70" y="18" width="16" height="3" rx="1" fill="#e2b84a" /><rect x="70" y="24" width="16" height="3" rx="1" fill="#e2b84a" />
+  <circle cx="78" cy="3" r="3" fill="#e2b84a"/>
+  <rect x="57.28" y="50" width="41.440000000000005" height="24" rx="0" fill="#f2e2c2" />
+  <rect x="55.8" y="50" width="4" height="24" rx="0" fill="#a83a28" /><rect x="66.1" y="50" width="4" height="24" rx="0" fill="#a83a28" /><rect x="76.5" y="50" width="4" height="24" rx="0" fill="#a83a28" /><rect x="86.9" y="50" width="4" height="24" rx="0" fill="#a83a28" /><rect x="97.2" y="50" width="4" height="24" rx="0" fill="#a83a28" />
+  <rect x="52.28" y="66" width="51.440000000000005" height="4" rx="0" fill="#a83a28" />
+  <path d="M41.0 53Q55.8 48 63.2 37H92.8Q100.2 48 115.0 53L112.0 57H44.0Z" fill="#46525c"/>
+  <path d="M46.0 57H110.0" fill="none" stroke="#a83a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="53.92" y="81" width="48.160000000000004" height="24" rx="0" fill="#f2e2c2" />
+  <rect x="52.4" y="81" width="4" height="24" rx="0" fill="#a83a28" /><rect x="64.5" y="81" width="4" height="24" rx="0" fill="#a83a28" /><rect x="76.5" y="81" width="4" height="24" rx="0" fill="#a83a28" /><rect x="88.5" y="81" width="4" height="24" rx="0" fill="#a83a28" /><rect x="100.6" y="81" width="4" height="24" rx="0" fill="#a83a28" />
+  <rect x="48.92" y="97" width="58.160000000000004" height="4" rx="0" fill="#a83a28" />
+  <path d="M35.0 84Q52.2 79 60.8 68H95.2Q103.8 79 121.0 84L118.0 88H38.0Z" fill="#46525c"/>
+  <path d="M40.0 88H116.0" fill="none" stroke="#a83a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="50.56" y="112" width="54.88" height="24" rx="0" fill="#f2e2c2" />
+  <rect x="49.1" y="112" width="4" height="24" rx="0" fill="#a83a28" /><rect x="62.8" y="112" width="4" height="24" rx="0" fill="#a83a28" /><rect x="76.5" y="112" width="4" height="24" rx="0" fill="#a83a28" /><rect x="90.2" y="112" width="4" height="24" rx="0" fill="#a83a28" /><rect x="103.9" y="112" width="4" height="24" rx="0" fill="#a83a28" />
+  <rect x="45.56" y="128" width="64.88" height="4" rx="0" fill="#a83a28" />
+  <path d="M29.0 115Q48.6 110 58.4 99H97.6Q107.4 110 127.0 115L124.0 119H32.0Z" fill="#46525c"/>
+  <path d="M34.0 119H122.0" fill="none" stroke="#a83a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="47.199999999999996" y="143" width="61.60000000000001" height="24" rx="0" fill="#f2e2c2" />
+  <rect x="45.7" y="143" width="4" height="24" rx="0" fill="#a83a28" /><rect x="61.1" y="143" width="4" height="24" rx="0" fill="#a83a28" /><rect x="76.5" y="143" width="4" height="24" rx="0" fill="#a83a28" /><rect x="91.9" y="143" width="4" height="24" rx="0" fill="#a83a28" /><rect x="107.3" y="143" width="4" height="24" rx="0" fill="#a83a28" />
+  <rect x="42.199999999999996" y="159" width="71.60000000000001" height="4" rx="0" fill="#a83a28" />
+  <path d="M23.0 146Q45.0 141 56.0 130H100.0Q111.0 141 133.0 146L130.0 150H26.0Z" fill="#46525c"/>
+  <path d="M28.0 150H128.0" fill="none" stroke="#a83a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="43.839999999999996" y="174" width="68.32000000000001" height="24" rx="0" fill="#f2e2c2" />
+  <rect x="42.3" y="174" width="4" height="24" rx="0" fill="#a83a28" /><rect x="59.4" y="174" width="4" height="24" rx="0" fill="#a83a28" /><rect x="76.5" y="174" width="4" height="24" rx="0" fill="#a83a28" /><rect x="93.6" y="174" width="4" height="24" rx="0" fill="#a83a28" /><rect x="110.7" y="174" width="4" height="24" rx="0" fill="#a83a28" />
+  <rect x="38.839999999999996" y="190" width="78.32000000000001" height="4" rx="0" fill="#a83a28" />
+  <path d="M17.0 177Q41.4 172 53.599999999999994 161H102.4Q114.6 172 139.0 177L136.0 181H20.0Z" fill="#46525c"/>
+  <path d="M22.0 181H134.0" fill="none" stroke="#a83a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="26" y="194" width="104" height="6" rx="0" fill="#a9a294" />
+</svg>

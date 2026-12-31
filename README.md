@@ -32,6 +32,7 @@ npx serve docs
 ```
 docs/               公開するファイル一式
   index.html        画面の骨組み
+  images/           高さ比べの絵（SVG）
   css/style.css     文字、ボタン、結果パネルの見た目
   js/
     main.js         入口。操作とループをつなぐ
@@ -56,6 +57,7 @@ docs/               公開するファイル一式
       effects.js      かけら、炎、煙、湯気
       camera.js       カメラの構図
     ui/             画面の文字と音
+      picture.js      高さ比べの絵をタワーの横に立たせる
       hud.js          スコア、コンロの状態、結果、Xシェア
       audio.js        効果音
 ```
@@ -67,6 +69,7 @@ docs/               公開するファイル一式
 | 難易度、比較相手、シェアURLを変える | `docs/js/core/config.js` |
 | 説明文やボタンの文言を変える | `docs/index.html`、`docs/js/ui/hud.js` |
 | 色や文字の大きさを変える | `docs/css/style.css` |
+| 高さ比べの相手を足す | `docs/js/core/config.js` の `THINGS` と、`docs/images/` の絵 |
 | 高さ比べの言い回しを変える | `docs/js/game/compare.js` |
 | 揺れ方や崩れやすさを変える | `docs/js/game/wobble.js` |
 | 音を変える | `docs/js/ui/audio.js` と、`tone()` を呼んでいる場所 |

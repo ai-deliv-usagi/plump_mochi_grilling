@@ -7,6 +7,7 @@ import { coolMochi, disposeMochi, letMochiFall } from './mochi.js';
 
 const BASE_Y = -1.5;
 const PILE_Y = 1.62; // 台の上面
+export const STAND_TOP = BASE_Y + PILE_Y; // 台の上面のワールド座標
 const VISIBLE_HEIGHT = 4; // プレイ中に台の上へ出しておく高さ
 
 export const tower = new THREE.Group();
@@ -37,7 +38,7 @@ function createMikan() {
 const mikan = createMikan();
 
 // 台の上面より下は描かない
-const cutBelowStand = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -(BASE_Y + PILE_Y))];
+const cutBelowStand = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -STAND_TOP)];
 
 let stack = []; // { mochi, cm, y }
 let sink = 0; // プレイ中は餅を台の中へ沈めて、てっぺんを画面に入れておく
@@ -140,7 +141,7 @@ function bendAt(y, height) {
 
 // 地面と縁側の高さ。台の上面を0とした、落ちた餅の置き場所
 const DECK_FRONT = 5.9; // 台からここまで手前に来ると縁側の上
-const groundAt = (z) => -(BASE_Y + PILE_Y) + (z > DECK_FRONT ? 0.1 : BASE_Y + 0.2);
+const groundAt = (z) => -STAND_TOP + (z > DECK_FRONT ? 0.1 : BASE_Y + 0.2);
 const GRAVITY = 22;
 
 // 台の手前の、画面に映るところへ落とす

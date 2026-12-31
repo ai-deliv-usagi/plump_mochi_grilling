@@ -4,6 +4,7 @@ import { THREE } from '../core/renderer.js';
 import { $, calm, clamp, formatHeight, storage } from '../core/utils.js';
 import { compareHeight } from '../game/compare.js';
 import { camera } from '../scene/camera.js';
+import { hidePicture, showPicture } from './picture.js';
 
 const BEST_KEY = 'mochi-best';
 const KONRO_NAMES = ['爆発', '崩壊寸前', 'ヒビ', '無傷']; // 残りライフの順
@@ -52,6 +53,7 @@ export const hideFlash = () => { $('flash').style.opacity = 0; };
 // ---- 画面の切り替え ----
 export function showPlayScreen() {
   $('title').hidden = $('result').hidden = true;
+  hidePicture();
   $('hud').hidden = $('mute').hidden = $('konro').hidden = false;
   $('start').blur();
   $('again').blur();
@@ -67,17 +69,18 @@ export function showResultScreen(total) {
   const isRecord = Math.round(total) > Math.round(best); // 表示が同じ高さなら更新とみなさない
   if (isRecord) storage.set(BEST_KEY, total);
 
-  const comparison = compareHeight(total);
+  const thing = compareHeight(total);
   $('score').textContent = formatHeight(total);
-  $('comparison').textContent = comparison;
+  $('comparison').textContent = thing.text;
   $('best').textContent = isRecord ? '自己ベスト更新！' : `ベスト ${formatHeight(best)}`;
 
-  const lines = [`餅を${formatHeight(total)}積みました。${comparison}！ #プクプク餅焼き`];
+  const lines = [`餅を${formatHeight(total)}積みました。${thing.text}！ #プクプク餅焼き`];
   if (SHARE_URL) lines.push(SHARE_URL);
   $('share').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(lines.join('\n'))}`;
 
   $('hud').hidden = $('mute').hidden = true;
   $('result').hidden = false;
+  showPicture(thing, total);
   $('result').inert = true;
   setTimeout(() => { $('result').inert = false; }, RESULT_LOCK * 1000);
 }

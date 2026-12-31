@@ -11,6 +11,7 @@ const position = new THREE.Vector3();
 const lookAt = new THREE.Vector3();
 const goalPosition = new THREE.Vector3();
 const goalLookAt = new THREE.Vector3();
+let towerDrop = 0; // 結果画面で、タワーを画面の下へずらす量
 const lastBoss = { height: 1, radius: 1 }; // 大餅を取った直後も同じ構図を保つ
 
 const isPortrait = () => camera.aspect < 1;
@@ -27,10 +28,11 @@ addEventListener('resize', resize);
 resize();
 
 // 終わりの演出: タワーを下から上へなぞり、結果画面では引いて見せる
-function frameTower() {
+function frameTower(
+  climb = ease(clamp((game.endTime - 0.2) / climbTime())),
+  pullBack = game.screen === 'result' ? ease(clamp((game.endTime - climbTime() - 0.7) / 1.1)) : 0,
+) {
   const height = towerHeight() + 1.5;
-  const climb = ease(clamp((game.endTime - 0.2) / climbTime()));
-  const pullBack = game.screen === 'result' ? ease(clamp((game.endTime - climbTime() - 0.7) / 1.1)) : 0;
   const top = lastPiece();
   let framed = Math.min(height + 3, top?.mochi.isBoss ? top.cm * 0.1 + 16 : 20); // 画面に入れる高さ
   let lowest = 0.5; // カメラの最低の高さ
@@ -39,10 +41,30 @@ function frameTower() {
     lowest = 7;
   }
   const distance = lerp(9.5, Math.max(9.5, (framed * 0.95) / halfViewHeight()), pullBack);
-  const x = tower.position.x - pullBack;
+  // 左に高さ比べの絵を置くので、縦長の画面ではタワーを右に寄せる
+  const side = isPortrait() ? 0.42 * halfViewWidth() * distance : 1;
+  const x = tower.position.x - side * pullBack;
   const y = height * climb;
-  goalLookAt.set(x, lerp(y, height + 1.5 - framed * 0.75, pullBack), tower.position.z);
-  goalPosition.set(x, lerp(y + 1, Math.max(lowest, height - framed * 0.6), pullBack), tower.position.z + distance);
+  const drop = towerDrop * pullBack;
+  goalLookAt.set(x, lerp(y, height + 1.5 - framed * 0.75, pullBack) + drop, tower.position.z);
+  goalPosition.set(x, lerp(y + 1, Math.max(lowest, height - framed * 0.6), pullBack) + drop, tower.position.z + distance);
+}
+
+// 絵の幅が足りないとき、タワーを下げて見える高さを減らす
+export function setTowerDrop(units) {
+  towerDrop = units;
+}
+
+// 引き終わった結果画面で、その場所が画面のどこ(px)に来るか
+const restCamera = new THREE.PerspectiveCamera();
+export function projectAtResult(x, y, z) {
+  frameTower(1, 1);
+  restCamera.copy(camera);
+  restCamera.position.copy(goalPosition);
+  restCamera.lookAt(goalLookAt);
+  restCamera.updateMatrixWorld();
+  const point = new THREE.Vector3(x, y, z).project(restCamera);
+  return { x: ((point.x + 1) / 2) * innerWidth, y: ((1 - point.y) / 2) * innerHeight };
 }
 
 // 大餅: 全体が画面に入るまで引く
