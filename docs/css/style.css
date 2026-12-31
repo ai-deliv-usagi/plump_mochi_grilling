@@ -163,7 +163,12 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid #fff; outline-offs
 #score { font-size: clamp(40px, 12vw, 56px); color: var(--red); }
 #result p { margin: 6px 0 14px; }
 #again { width: 100%; }
-#share { background: #111; color: #fff; margin-top: 14px; width: 100%; }
+/* 幅が足りないときは、比較とベストの間でだけ折り返す */
+#result p span { display: inline-block; white-space: nowrap; margin-inline: 5px; }
+#extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+#wobble, #share { padding-inline: 6px; white-space: nowrap; }
+#wobble { background: #f0c65a; color: var(--ink); }
+#share { background: #111; color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
   #result { animation: none; }

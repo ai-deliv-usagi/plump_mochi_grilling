@@ -18,6 +18,7 @@ import { canSkipExplosion, restoreLives, updateExplosion, updateSmoke } from './
 import {
   climbTime, dropMikan, landAllFlying, raiseTower, resetTower, updateFlying, updateTower,
 } from './tower.js';
+import { resetWobble, updateWobble } from './wobble.js';
 
 const TITLE_DAYLIGHT = 0.42;
 let daylight = TITLE_DAYLIGHT; // 0が夜、1が朝
@@ -25,6 +26,7 @@ let daylight = TITLE_DAYLIGHT; // 0が夜、1が朝
 // ---- 画面の切り替え ----
 function reset() {
   resetGrill();
+  resetWobble();
   resetTower();
   removeBoss();
   clearParticles();
@@ -122,6 +124,7 @@ function updatePhase(dt) {
 
 function updateEnding(dt) {
   game.endTime += dt;
+  if (game.screen === 'result') updateWobble(dt);
   const mikanAt = climbTime() + 0.2;
   if (game.screen === 'end') game.shownTotal = game.total * ease(clamp((game.endTime - 0.2) / climbTime()));
   if (game.endTime > mikanAt) dropMikan(game.endTime - mikanAt, dt);

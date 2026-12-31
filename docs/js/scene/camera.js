@@ -2,7 +2,7 @@
 import { THREE, renderer } from '../core/renderer.js';
 import { game, isEnding } from '../core/state.js';
 import { approach, calm, clamp, ease, lerp, rnd } from '../core/utils.js';
-import { climbTime, lastPiece, tower, towerHeight } from '../game/tower.js';
+import { climbTime, isCollapsing, lastPiece, tower, towerHeight } from '../game/tower.js';
 import { followCamera } from './sky.js';
 
 export const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 900);
@@ -32,12 +32,17 @@ function frameTower() {
   const climb = ease(clamp((game.endTime - 0.2) / climbTime()));
   const pullBack = game.screen === 'result' ? ease(clamp((game.endTime - climbTime() - 0.7) / 1.1)) : 0;
   const top = lastPiece();
-  const framed = Math.min(height + 3, top?.mochi.isBoss ? top.cm * 0.1 + 16 : 20); // 画面に入れる高さ
+  let framed = Math.min(height + 3, top?.mochi.isBoss ? top.cm * 0.1 + 16 : 20); // 画面に入れる高さ
+  let lowest = 0.5; // カメラの最低の高さ
+  if (isCollapsing()) { // 散らばった餅が縁側に隠れないよう、引いて上から見る
+    framed = Math.max(framed, 14);
+    lowest = 7;
+  }
   const distance = lerp(9.5, Math.max(9.5, (framed * 0.95) / halfViewHeight()), pullBack);
   const x = tower.position.x - pullBack;
   const y = height * climb;
   goalLookAt.set(x, lerp(y, height + 1.5 - framed * 0.75, pullBack), tower.position.z);
-  goalPosition.set(x, lerp(y + 1, Math.max(0.5, height - framed * 0.6), pullBack), tower.position.z + distance);
+  goalPosition.set(x, lerp(y + 1, Math.max(lowest, height - framed * 0.6), pullBack), tower.position.z + distance);
 }
 
 // 大餅: 全体が画面に入るまで引く

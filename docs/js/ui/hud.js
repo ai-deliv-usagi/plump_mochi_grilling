@@ -1,7 +1,8 @@
 // 画面の文字とボタンの表示。ゲームの状態は変えない。
-import { RESULT_LOCK, RIVALS, SHARE_URL } from '../core/config.js';
+import { RESULT_LOCK, SHARE_URL } from '../core/config.js';
 import { THREE } from '../core/renderer.js';
 import { $, calm, clamp, formatHeight, storage } from '../core/utils.js';
+import { compareHeight } from '../game/compare.js';
 import { camera } from '../scene/camera.js';
 
 const BEST_KEY = 'mochi-best';
@@ -66,15 +67,12 @@ export function showResultScreen(total) {
   const isRecord = Math.round(total) > Math.round(best); // 表示が同じ高さなら更新とみなさない
   if (isRecord) storage.set(BEST_KEY, total);
 
-  const beaten = RIVALS.filter(([meters]) => meters <= total / 100).pop();
-  const comparison = beaten ? `${beaten[1]}より高い` : 'もう少し焼こう';
+  const comparison = compareHeight(total);
   $('score').textContent = formatHeight(total);
-  $('comment').textContent = `${comparison}　${isRecord ? '自己ベスト更新！' : `ベスト ${formatHeight(best)}`}`;
+  $('comparison').textContent = comparison;
+  $('best').textContent = isRecord ? '自己ベスト更新！' : `ベスト ${formatHeight(best)}`;
 
-  const lines = [
-    `餅を${formatHeight(total)}積みました。${beaten ? `${comparison}。` : ''}`,
-    '#プクプク餅焼き',
-  ];
+  const lines = [`餅を${formatHeight(total)}積みました。${comparison}！ #プクプク餅焼き`];
   if (SHARE_URL) lines.push(SHARE_URL);
   $('share').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(lines.join('\n'))}`;
 

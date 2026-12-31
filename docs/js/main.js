@@ -12,10 +12,12 @@ async function boot() {
   const { camera } = await import('./scene/camera.js');
   const { renderer, scene } = await import('./core/renderer.js');
   const session = await import('./game/session.js');
+  const { startWobble } = await import('./game/wobble.js');
 
   $('canvas').addEventListener('pointerdown', (event) => session.handleTap(event.clientX, event.clientY));
   $('start').addEventListener('click', session.startPlay);
   $('again').addEventListener('click', session.startPlay);
+  $('wobble').addEventListener('click', startWobble);
 
   session.showTitle();
   let last = performance.now();

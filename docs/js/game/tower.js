@@ -3,7 +3,7 @@ import { THREE, addMesh, material, scene } from '../core/renderer.js';
 import { game, isEnding } from '../core/state.js';
 import { approach, clamp, lerp, rnd } from '../core/utils.js';
 import { tone } from '../ui/audio.js';
-import { coolMochi, disposeMochi } from './mochi.js';
+import { coolMochi, disposeMochi, letMochiFall } from './mochi.js';
 
 const BASE_Y = -1.5;
 const PILE_Y = 1.62; // 台の上面
@@ -42,6 +42,8 @@ const cutBelowStand = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -(BASE_Y + PI
 let stack = []; // { mochi, cm, y }
 let sink = 0; // プレイ中は餅を台の中へ沈めて、てっぺんを画面に入れておく
 let jolt = 0; // 積んだときの揺れ
+let lean = 0; // 結果画面で揺らしたときのしなり
+let fallen = []; // 崩れ落ちた餅とみかん
 
 export const lastPiece = () => stack[stack.length - 1];
 export const towerHeight = () => stack.reduce((sum, piece) => sum + piece.cm * 0.1, 0);
@@ -106,6 +108,7 @@ export function landAllFlying() {
 // ---- 毎フレーム ----
 export function updateTower(dt) {
   const { clock } = game;
+  updateFallen(dt);
   const height = towerHeight();
   jolt *= Math.exp(-dt * 3);
   sink += ((isEnding() || game.screen === 'title' ? 0 : Math.max(0, height - VISIBLE_HEIGHT)) - sink) * approach(5, dt);
@@ -113,20 +116,97 @@ export function updateTower(dt) {
   for (const { mochi, cm, y } of stack) {
     mochi.bounce *= Math.exp(-dt * 6);
     const up = y / Math.max(height, 1); // 上の餅ほど大きく揺れる
-    mochi.group.position.x = Math.sin(clock * 1.5 + y * 0.35) * 0.12 * up + Math.sin(clock * 16 + y) * jolt * 0.1 * up;
+    const bend = bendAt(y, height);
+    mochi.group.rotation.z = -bend.angle;
+    mochi.group.position.x = bend.x + Math.sin(clock * 1.5 + y * 0.35) * 0.12 * up + Math.sin(clock * 16 + y) * jolt * 0.1 * up;
     const wide = (1 + mochi.bounce * 0.3) * mochi.thin;
     mochi.group.scale.set(wide, (1 - mochi.bounce * 0.35) * mochi.squash, wide);
     mochi.group.visible = y + cm * 0.1 > sink; // 全部沈んだ餅は描かない
   }
 }
 
+// ---- 結果画面で揺らして崩す（操作は wobble.js） ----
+const BEND_SPAN = 30; // しなるのは上のこの長さだけ。画面に映る範囲に合わせてある
+
+export function bendTower(amount) {
+  lean = amount;
+}
+
+function bendAt(y, height) {
+  const span = Math.min(height, BEND_SPAN);
+  const up = span ? clamp((y - (height - span)) / span) : 0;
+  return { x: lean * span * 0.5 * up ** 1.6, angle: lean * 0.8 * up ** 0.6 };
+}
+
+// 地面と縁側の高さ。台の上面を0とした、落ちた餅の置き場所
+const DECK_FRONT = 5.9; // 台からここまで手前に来ると縁側の上
+const groundAt = (z) => -(BASE_Y + PILE_Y) + (z > DECK_FRONT ? 0.1 : BASE_Y + 0.2);
+const GRAVITY = 22;
+
+// 台の手前の、画面に映るところへ落とす
+function startFall(object, direction) {
+  const spread = 1 + Math.min(1, fallen.length / 60); // 数が多いほど広く散らばる
+  const goalX = direction * rnd(-1.6, 2.4) * spread - 0.8;
+  const goalZ = rnd(3, 9.5);
+  const up = rnd(0.5, 2.5);
+  const drop = object.position.y - groundAt(goalZ);
+  const seconds = (up + Math.sqrt(up * up + 2 * GRAVITY * drop)) / GRAVITY;
+  object.velocity = new THREE.Vector3((goalX - object.position.x) / seconds, up, (goalZ - object.position.z) / seconds);
+  object.spin = -direction * rnd(2, 5);
+  fallen.push(object);
+}
+
+export const isCollapsing = () => fallen.length > 0;
+
+// 一番上の餅を落とす。みかんは最初の餅と一緒に落ちる。もう餅がなければ false
+export function dropTopPiece(direction) {
+  const piece = stack.pop();
+  if (!piece) return false;
+  if (mikan.visible && !mikan.velocity) startFall(mikan, direction);
+  letMochiFall(piece.mochi); // 台より下の地面でも見えるようにする
+  startFall(piece.mochi.group, direction);
+  piece.mochi.group.userData.mochi = piece.mochi;
+  return true;
+}
+
+function updateFallen(dt) {
+  for (const object of fallen) {
+    if (object.resting) continue;
+    object.velocity.y -= GRAVITY * dt;
+    object.position.addScaledVector(object.velocity, dt);
+    object.rotation.z += object.spin * dt;
+    const ground = groundAt(object.position.z);
+    if (object.position.y > ground || object.velocity.y > 0) continue;
+    object.position.y = ground;
+    object.resting = object.velocity.y > -3;
+    object.velocity.multiplyScalar(0.3);
+    object.velocity.y = Math.min(-object.velocity.y, 5);
+    object.spin *= 0.5;
+  }
+}
+
+function clearFallen() {
+  for (const object of fallen) {
+    object.velocity = null;
+    object.resting = false;
+    object.rotation.set(0, 0, 0);
+    if (object === mikan) continue;
+    pile.remove(object);
+    disposeMochi(object.userData.mochi);
+  }
+  fallen = [];
+}
+
 // 最後にみかんを乗せる。since は落ち始めてからの秒数
 export function dropMikan(since, dt) {
+  if (mikan.velocity) return; // もう崩れ落ちた
   const height = towerHeight();
   const fall = (seconds) => clamp(seconds / 0.35);
   mikan.visible = true;
+  const bend = bendAt(height, height);
+  mikan.rotation.z = -bend.angle;
   mikan.position.set(
-    Math.sin(game.clock * 1.5 + height * 0.35) * 0.12,
+    bend.x + Math.sin(game.clock * 1.5 + height * 0.35) * 0.12,
     height - 0.05 + (1 - fall(since) ** 2) * 6,
     0,
   );
@@ -150,6 +230,7 @@ export function resetTower() {
     disposeMochi(mochi);
   }
   stack = [];
+  clearFallen();
   mikan.visible = false;
   raiseTower();
 }

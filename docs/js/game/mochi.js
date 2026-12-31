@@ -100,12 +100,17 @@ export function poseMochi(mochi, cm, { toast, anger = 0, wobble = 0, minRadius =
   mochi.bubbleSkin.material.opacity = clamp(toast * 1.3 - 0.3);
 }
 
-// タワーに積んだ餅は、赤みを消して落ち着いた色にする。clippingPlanes より下は描かない
-export function coolMochi(mochi, clippingPlanes) {
+function setClipping(mochi, clippingPlanes) {
   for (const mat of [mochi.body, mochi.slabSkin.material, mochi.bubbleSkin.material]) {
     mat.clippingPlanes = clippingPlanes;
     mat.needsUpdate = true;
   }
+}
+export const letMochiFall = (mochi) => setClipping(mochi, null);
+
+// タワーに積んだ餅は、赤みを消して落ち着いた色にする。clippingPlanes より下は描かない
+export function coolMochi(mochi, clippingPlanes) {
+  setClipping(mochi, clippingPlanes);
   mochi.body.color.copy(WHITE).lerp(CREAM, 0.6);
   mochi.group.traverse((mesh) => { mesh.castShadow = false; });
 }
