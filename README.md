@@ -13,20 +13,55 @@
 
 ## 動かし方
 
-`index.html` をブラウザで開く。ビルドは不要。Three.js r128 と Google Fonts をCDNから読むので、ネット接続が必要。
+ビルドは不要。ファイルを分けて読み込むので、`index.html` を直接開いても動かない。簡易サーバーで開く。
 
-## 調整
+```sh
+python3 -m http.server 8000
+# または
+npx serve .
+```
 
-`index.html` のスクリプト冒頭「調整用の数字」にまとまっている。
+ブラウザで表示されたアドレス（Pythonなら http://localhost:8000 ）を開く。Three.js r128 と Google Fonts をCDNから読むので、ネット接続が必要。
 
-| 名前 | 意味 |
+公開するときは `index.html`、`css/`、`js/` をそのまま置く。
+
+## フォルダ構成
+
+```
+index.html        画面の骨組み
+css/style.css     文字、ボタン、結果パネルの見た目
+js/
+  main.js         入口。操作とループをつなぐ
+  core/           どこからでも使う土台
+    config.js       難易度などの調整用の数字
+    state.js        ゲームの状態
+    renderer.js     Three.jsの準備と、物を作る共通部品
+    utils.js        計算や保存の小物
+  game/           ルールと餅の動き
+    session.js      開始から結果までの流れ、毎フレームの更新
+    grill.js        普通の餅（置く、焼ける、取る、破裂）
+    boss.js         締めの大餅
+    tower.js        餅タワー（スコア）とみかん
+    lives.js        破裂のダメージと大爆発
+    mochi.js        餅1個の見た目
+  scene/          背景と演出
+    sky.js          空、日の出、富士山、光
+    garden.js       木、鳥居、縁側、門松
+    konro.js        コンロの形、火、壊れ方
+    effects.js      かけら、炎、煙、湯気
+    camera.js       カメラの構図
+  ui/             画面の文字と音
+    hud.js          スコア、残り時間、結果、Xシェア
+    audio.js        効果音
+```
+
+## 直したいときに見るファイル
+
+| やりたいこと | ファイル |
 |---|---|
-| `TIME` | 制限時間（秒） |
-| `BOSS_AT` | 大餅の準備に入る時刻（秒） |
-| `PLATES` | `[開始秒, 同時に焼く数]` の並び |
-| `LIVES` | 爆発するまでの破裂回数。コンロの壊れ方は3回前提 |
-| `COOK` | 餅が破裂するまでの基本の秒数 |
-| `SPEEDUP` | 終盤にどれだけ速くなるか（1で約2倍） |
-| `SIZE_UP` / `SIZE_MAX` | 「ギリ！」1回ごとの巨大化の量と上限 |
-| `BOSS_GROW` | 大餅がふくらむ速さ |
-| `SHARE_URL` | Xシェアの文に付けるURL。空なら付かない |
+| 難易度、制限時間、比較相手、シェアURLを変える | `js/core/config.js` |
+| 説明文やボタンの文言を変える | `index.html`、`js/ui/hud.js` |
+| 色や文字の大きさを変える | `css/style.css` |
+| 音を変える | `js/ui/audio.js` と、`tone()` を呼んでいる場所 |
+| 焼け方や「ギリ！」の判定を変える | `js/game/grill.js` |
+| 大餅のフェイントや膨らみ方を変える | `js/game/boss.js` |
