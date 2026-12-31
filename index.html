@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>プクプク餅焼き</title>
-<meta name="claude:search" content="元日の朝、縁側の七輪で餅を焼く3Dブラウザゲーム。ふくらんだ餅を破裂する前にタップして取り、積み上げた餅タワーの高さを競う。合間に巨大な大餅が現れ、破裂のたびに七輪が壊れ、3回で大爆発して終わる。Japanese New Year mochi grilling game, press-your-luck timing arcade.">
+<meta name="claude:search" content="元日の朝、縁側の七輪で餅を焼く3Dブラウザゲーム。ふくらんだ餅を破裂する前にタップして取り、積み上げた餅タワーの高さを競う。60秒勝負で、最後の10秒は巨大な大餅との一騎打ち。破裂のたびに七輪が壊れ、3回で大爆発して終わる。Japanese New Year mochi grilling game, press-your-luck timing arcade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700&display=swap">
 <style>
@@ -22,7 +22,10 @@ button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3p
 <style>
 #hud{position:fixed;inset:14px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 0 #0007,0 0 14px #0006}
 #cm{font-size:clamp(38px,11vw,64px)}
-#left{font-size:17px;background:#0007;border-radius:99px;padding:5px 14px;text-shadow:none}
+#right{display:grid;justify-items:end;gap:4px}
+#sec{font-size:clamp(34px,9vw,52px)}
+#sec.hot{color:#ffd23c}
+#left{font-size:15px;background:#0007;border-radius:99px;padding:5px 14px;text-shadow:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
 #left.hot{background:var(--red)}
 #mute{position:fixed;right:12px;bottom:12px;background:#0006;color:#fff;font-size:14px;min-height:44px;padding:6px 16px}
@@ -32,7 +35,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3p
 </style>
 <canvas id="c" aria-label="七輪の上で餅が焼けている"></canvas>
 <div id="flash"></div>
-<div id="hud" hidden><div id="cm" class="big">0cm</div><div id="left"></div></div>
+<div id="hud" hidden><div id="cm" class="big">0cm</div><div id="right"><div id="sec" class="big">60</div><div id="left"></div></div></div>
 <style>
 #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9vh 20px 9vh;text-align:center;pointer-events:none}
 #start h1{margin:0;font-size:clamp(44px,14vw,84px);font-weight:400;text-shadow:0 4px 0 #7a1a10,0 0 24px #0008}
@@ -58,7 +61,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3p
 <script>
 {
 // ---- 調整用の数字 ----
-const LIVES=3, COOK=4.6, SPEEDUP=.13, SIZE_UP=.22, SIZE_MAX=7, BOSS_GROW=3.6, SHARE_URL='';
+const TIME=60, BOSS_AT=50, PLATES=[[0,2],[7,3],[20,4]], LIVES=3, COOK=4.2, SPEEDUP=1, SIZE_UP=.22, SIZE_MAX=7, BOSS_GROW=7.5, SHARE_URL='';
 const RIVALS=[[.3,'猫'],[1,'ポスト'],[1.8,'冷蔵庫'],[3.05,'バスケのゴール'],[5,'キリン'],[8,'二階建ての家'],[12,'電柱'],[15,'奈良の大仏'],[25,'縦にした25mプール'],[46,'自由の女神'],[70,'太陽の塔'],[108,'通天閣'],[333,'東京タワー']];
 
 const $=i=>document.getElementById(i), rnd=(a,b)=>a+Math.random()*(b-a), clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
@@ -165,10 +168,9 @@ function pop(txt,pos,size,color){vec.copy(pos).project(cam);const e=document.cre
 function spawn(s,h=0){const v=makeMochi();v.h=h;v.drop=1;v.wob=rnd(0,9);v.rate=s.heat*rnd(.9,1.1)/COOK;v.win=rnd(.9,1.2);v.dx=v.dz=0;v.cm=2.8;const k=mesh(hitG,hitM,0,.25,0,v.g);k.s=v.slab.s=v.bub.s=s;v.g.position.set(s.x,4,s.z);S.add(v.g);s.m=v}
 const uOf=h=>clamp((h-.28)/.72), windowOf=v=>v.win*Math.max(.5,1-.06*(round-1));
 // ラウンド: ふつうの餅 → 静かになる → 大餅1個 → 次へ
-let round=1,phase='norm',todo=0,gap=0,pt0=0,boss=null,lives=LIVES,slow=0,boomT=0,day=.42,maxH=0,beat=0;
+let round=1,phase='norm',gap=0,pt0=0,boss=null,lives=LIVES,slow=0,boomT=0,day=.42,maxH=0,beat=0;
 const NAMES=['','コンロ 崩壊寸前','コンロ ヒビ','コンロ 無傷'];
-const plates=()=>Math.min(5,2+Math.floor(round/2));
-function startRound(n){round=n;phase='norm';todo=5+n;gap=0}
+const plates=()=>PLATES.filter(a=>a[0]<=t).pop()[1];
 function spawnBoss(){const v=boss=makeMochi();v.t=0;v.drop=1;v.cm=8;v.end=rnd(3.8,7.4)/(1+.05*(round-1));v.win=Math.max(.5,.9-.05*round);v.fake=[];let f=rnd(1.5,2.3);while(f<v.end-v.win-.8){v.fake.push(f);f+=rnd(1.1,2.2)}
  v.slab.scale.set(3.2,2,3.4);v.s2.scale.copy(v.slab.scale).multiplyScalar(1.012);v.slab.position.y=.28;v.s2.position.y=.285;v.g.rotation.y=0;v.g.position.set(0,14,0);S.add(v.g);phase='boss';beat=0}
 function center(txt,size,color){const e=document.createElement('div'),q=document.createElement('span');e.className='pop big';q.textContent=txt;q.style.cssText=`font-size:${size}px;color:${color};animation-duration:1.3s`;e.style.transform=`translate(${innerWidth/2}px,${innerHeight*.42}px)`;e.append(q);document.body.append(e);setTimeout(()=>e.remove(),1320)}
@@ -207,10 +209,10 @@ function take(s){const v=s.m;if(!v||v.drop>0||st!=='play')return;s.m=null;const 
  else{pop('ぷくっ',p,26,'#fff');tone(330,560,.12,.4,'triangle')}
  v.from=v.g.position.clone();v.f=0;v.brown=clamp(v.h*1.25);flying.push(v)}
 const topY=()=>stack.reduce((a,q)=>a+q.cm*.1,0);
-function land(v){S.remove(v.g);const y=topY();v.g.position.set(rnd(-.1,.1),y,rnd(-.08,.08));v.g.rotation.set(0,rnd(0,6),0);v.y=y;v.kx=Math.min(1,1.9/v.bub.scale.x);pile.add(v.g);stack.push({v,cm:v.cm});total+=v.cm;v.sq=1;v.body.color.copy(white).lerp(cream,.6);bump=v.big?1.6:.6;if(v.big){shake=.35;tone(120,45,.35,.9)}v.g.traverse(o=>{o.castShadow=false})}
+function land(v){S.remove(v.g);const y=topY();v.g.position.set(rnd(-.1,.1),y,rnd(-.08,.08));v.g.rotation.set(0,rnd(0,6),0);v.y=y;v.kx=Math.min(1,(v.big?3:1.9)/v.bub.scale.x);pile.add(v.g);stack.push({v,cm:v.cm});total+=v.cm;v.sq=1;v.body.color.copy(white).lerp(cream,.6);bump=v.big?1.6:.6;if(v.big){shake=.35;tone(120,45,.35,.9)}v.g.traverse(o=>{o.castShadow=false})}
 function reset(){for(const s of slots){if(s.m)kill(s.m);s.m=null;s.wait=0}for(const v of flying)kill(v);flying=[];if(boss){kill(boss);boss=null}for(const o of balls)S.remove(o);balls=[];lives=LIVES;damage();scorch.visible=false;slow=0;maxH=0;for(const k of kados){k.position.set(k.side*4.3,-1.5,-4.6);k.rotation.set(0,0,0)}for(const q of stack)pile.remove(q.v.g);stack=[];mikan.visible=false;t=total=shown=streak=made=giri=0;mult=1;sink=0;endT=0;tower.position.y=-1.5;}
-function begin(){audio();reset();st='play';startRound(1);day=0;$('start').hidden=$('end').hidden=true;$('hud').hidden=$('mute').hidden=$('left').hidden=false;$('go').blur();$('again').blur();bell()}
-function finish(){st='end';endT=0;for(const v of flying)land(v);flying=[];for(const s of slots)if(s.m){kill(s.m);s.m=null}$('left').hidden=true;document.querySelectorAll('.pop').forEach(e=>e.remove());bell();shown=0}
+function begin(){audio();reset();st='play';round=1;phase='norm';gap=0;day=0;$('start').hidden=$('end').hidden=true;$('hud').hidden=$('mute').hidden=$('right').hidden=false;$('go').blur();$('again').blur();bell()}
+function finish(){st='end';endT=0;for(const v of flying)land(v);flying=[];for(const s of slots)if(s.m){kill(s.m);s.m=null}$('right').hidden=true;document.querySelectorAll('.pop').forEach(e=>e.remove());bell();shown=0}
 function result(){st='result';const m=total/100,best=+(store.get('mochi-best')||0),rec=total>best;if(rec)store.set('mochi-best',total);const r=RIVALS.filter(a=>a[0]<=m).pop();const w=r?`${r[1]}より高い`:'もう少し焼こう';
  $('score').textContent=fmt(total);$('cmp').textContent=w+(rec?'　自己ベスト更新！':`　ベスト ${fmt(best)}`);$('hud').hidden=$('mute').hidden=true;
  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(`餅を${fmt(total)}積みました。${r?w+'。':''}\n#プクプク餅焼き${SHARE_URL?'\n'+SHARE_URL:''}`);$('end').hidden=false}
@@ -224,7 +226,7 @@ const camP=new T.Vector3(),camL=new T.Vector3(),wantP=new T.Vector3(),wantL=new 
 function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?58:46;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 function view(){const tv=Math.tan(cam.fov*Math.PI/360);
- if(st==='end'||st==='result'){const H=topY()+1.5,a=ease(clamp((endT-.6)/panT())),b=st==='result'?ease(clamp((endT-panT()-1.7)/1.6)):0,y=H*a,X=tower.position.x,Z=tower.position.z,F=Math.min(H+3,20),all=Math.max(9.5,F*.95/tv),d=lerp(9.5,all,b);
+ if(st==='end'||st==='result'){const H=topY()+1.5,a=ease(clamp((endT-.6)/panT())),b=st==='result'?ease(clamp((endT-panT()-1.7)/1.6)):0,y=H*a,X=tower.position.x,Z=tower.position.z,q=stack[stack.length-1],F=Math.min(H+3,q&&q.v.big?q.cm*.1+16:20),all=Math.max(9.5,F*.95/tv),d=lerp(9.5,all,b);
   wantL.set(X-1*b,lerp(y,H+1.5-F*.75,b),Z);wantP.set(X-lerp(1.5,2,b),lerp(y+1,Math.max(.5,H-F*.6),b),Z+d);return}
  if(boss||phase==='after'&&pt0<.5&&st==='play'){const H=boss?boss.cm*.1:view.H||1,r=boss?boss.bub.scale.x:view.r||1;view.H=H;view.r=r;const e=Math.max(Math.max(8.5,3/(tv*cam.aspect)),(H+4)/(1.55*tv),r*1.25/(tv*cam.aspect));wantP.set(0,2+e*.27,e);wantL.set(0,H*.47+.6,0);return}
  const d=Math.max(9.6,3.25/(tv*cam.aspect))*(st==='boom'?1.35:1+.075*Math.max(0,maxH-1)),an=.5,pitch=cam.aspect<1?.27:.215;
@@ -237,10 +239,13 @@ function step(dt){clock+=dt;
   for(const o of[...parts,...kados]){o.v.y-=15*q;o.position.addScaledVector(o.v,q);o.rotation.x+=o.w.x*q;o.rotation.y+=o.w.y*q;o.rotation.z+=o.w.z*q}
   if(boomT>2.6)finish()}
  if(st==='play'){t+=dt;gap-=dt;pt0+=dt;
-  if(phase==='norm'){const n=slots.filter(s=>s.m).length;if(todo>0&&n<plates()&&gap<=0){const f=slots.filter(s=>!s.m),near=a=>Math.min(9,...slots.filter(o=>o.m).map(o=>Math.hypot(o.x-a.x,o.z-a.z)));f.sort((a,b)=>near(b)-near(a)+rnd(-1,1));spawn(f[0]);todo--;gap=.75/(1+.1*round)}
-   else if(!todo&&!n){phase='calm';pt0=0;center('大餅',clamp(innerWidth*.24,80,170),'#fff');tone(98,96,1.6,.7);tone(196,190,1.2,.25)}}
-  else if(phase==='calm'){if(pt0>1)spawnBoss()}
-  else if(phase==='after'&&pt0>1.3)startRound(round+1);
+  round=1+Math.floor(t/12);
+  if(phase==='norm'){const n=slots.filter(q=>q.m).length;
+   if(t>=BOSS_AT){for(const q of slots)if(q.m){const v=q.m;q.m=null;v.from=v.g.position.clone();v.f=-rnd(0,.5);v.brown=1;flying.push(v)}
+    phase='calm';pt0=0;center('大餅',clamp(innerWidth*.24,80,170),'#fff');tone(98,96,1.6,.7);tone(196,190,1.2,.25)}
+   else if(n<plates()&&gap<=0){const f=slots.filter(q=>!q.m),near=a=>Math.min(9,...slots.filter(o=>o.m).map(o=>Math.hypot(o.x-a.x,o.z-a.z)));f.sort((a,b)=>near(b)-near(a)+rnd(-1,1));spawn(f[0]);gap=lerp(.5,.25,t/BOSS_AT)}}
+  else if(phase==='calm'){if(pt0>.9)spawnBoss()}
+  else if(phase==='after'&&pt0>1.3){finish()}
   if(siz)siz.gain.value=phase==='norm'?.16:.03}
  else if(siz)siz.gain.value=.03;
  if(boss&&st==='play'){const v=boss;if(v.drop>0){v.drop=Math.max(0,v.drop-dt*2.6);v.g.position.y=1.1+v.drop**2*12;if(!v.drop){shake=.4;tone(90,38,.35,1)}}
@@ -255,7 +260,7 @@ function step(dt){clock+=dt;
  let mh=0;
  if(st==='play'||st==='title')for(const s of slots){const v=s.m;if(!v)continue;
   if(v.drop>0){v.drop=Math.max(0,v.drop-dt*4.5);v.g.position.set(s.x,1.1+v.drop**2*3,s.z)}
-  const rate=v.rate*(1+SPEEDUP*(round-1)+.02*(round-1)**2);v.h+=dt*rate;v.left=(1-v.h)/rate;
+  const rate=v.rate*(1+SPEEDUP*t/BOSS_AT);v.h+=dt*rate;v.left=(1-v.h)/rate;
   if(st==='title'&&v.h>.8)v.h=.8;if(slow>0&&v.h>1-rate*.35){v.h=Math.max(v.h-dt*rate,1-rate*.35);v.left=(1-v.h)/rate}
   const u=uOf(v.h),hot=st==='play'&&v.left<=windowOf(v),k=hot?1-v.left/windowOf(v):0;
   v.cm=2.8+9.5*u*u*mult;mh=Math.max(mh,v.cm*.1);
@@ -269,7 +274,7 @@ function step(dt){clock+=dt;
  for(let i=balls.length;i--;){const o=balls[i];o.life-=real;o.position.addScaledVector(o.v,real);o.v.multiplyScalar(Math.exp(-real*1.5));const a=o.life/o.l0;o.scale.setScalar(o.sz*(1.6-a));o.material.opacity=clamp(a*1.6);if(a<=0){S.remove(o);o.material.dispose();balls.splice(i,1)}}
  dt=real;
  if(st==='play'&&lives<LIVES&&Math.random()<dt*(lives===1?9:3))ball(new T.Vector3(rnd(1.5,2.8),1,rnd(-1,1.4)),lives===1&&Math.random()<.4?0xff6a1a:0x4a4042,1.1,1.3,2.4,.2);
- for(let i=flying.length;i--;){const v=flying[i];v.f+=dt*(v.big?1.5:2.6);const f=Math.min(1,v.f),a=v.from,ty=tower.position.y+1.02+topY(),e=1-(1-f)**2;v.g.position.set(lerp(a.x,tower.position.x,e),lerp(a.y,ty,e)+Math.sin(f*3.14)*2.6,lerp(a.z,tower.position.z,e));v.g.rotation.x=-f*6.28;v.g.scale.setScalar(lerp(1,v.big?.6:1,f));if(f>=1){flying.splice(i,1);land(v)}}
+ for(let i=flying.length;i--;){const v=flying[i];v.f+=dt*(v.big?1.5:2.6);const f=clamp(v.f),a=v.from,ty=tower.position.y+1.02+topY(),e=1-(1-f)**2;v.g.position.set(lerp(a.x,tower.position.x,e),lerp(a.y,ty,e)+Math.sin(f*3.14)*2.6,lerp(a.z,tower.position.z,e));v.g.rotation.x=-f*6.28;v.g.scale.setScalar(lerp(1,v.big?.35:1,f));if(f>=1){flying.splice(i,1);land(v)}}
  for(let i=bits.length;i--;){const b=bits[i];b.life-=dt;b.v.y-=16*dt;b.position.addScaledVector(b.v,dt);b.scale.setScalar(b.s0*clamp(b.life*3));if(b.life<=0){S.remove(b);bits.splice(i,1)}}
  // タワー
  bump*=Math.exp(-dt*3);const h=topY(),want=st==='play'||st==='boom'?Math.max(0,h-3.6):0;sink+=(want-sink)*(1-Math.exp(-dt*5));tower.position.y=-1.5-sink;
@@ -281,7 +286,7 @@ function step(dt){clock+=dt;
  if(st==='play')shown+=(total-shown)*(1-Math.exp(-dt*12));
  $('cm').textContent=fmt(Math.max(0,shown));
  // 夜明け
- const goal=st==='title'?.42:st==='play'||st==='boom'?Math.min(.95,(round-1+(phase==='norm'?0:.5))/5):1;day+=(goal-day)*(1-Math.exp(-dt*.7));const i=day<.5?0:1,f=day<.5?day*2:day*2-1,K=['a','b','c'];K.forEach((k,j)=>skyU[k].value.copy(SKY[i][j]).lerp(SKY[i+1][j],f));
+ const goal=st==='title'?.42:st==='play'||st==='boom'?t/TIME*.95:1;day+=(goal-day)*(1-Math.exp(-dt*(st==='play'?3:.7)));if(st==='play'){const L=Math.max(0,Math.ceil(TIME-t));$('sec').textContent=L;$('sec').className=L<=10?'big hot':'big'}const i=day<.5?0:1,f=day<.5?day*2:day*2-1,K=['a','b','c'];K.forEach((k,j)=>skyU[k].value.copy(SKY[i][j]).lerp(SKY[i+1][j],f));
  stars.material.opacity=clamp(1-day*1.8);const sy=lerp(-14,30,day);sun.position.set(-14,sy,-215);glow.position.set(-17,sy*1.22,-262);glow.material.opacity=clamp(day*1.5);
  fujiM.color.setRGB(lerp(.16,1,day),lerp(.18,.86,day),lerp(.42,.9,day));hillM.color.copy(C('#141a40')).lerp(C('#5d7fa6'),day);
  snowM.color.copy(C('#5a66a8')).lerp(C('#dccfd2'),day);amb.intensity=lerp(.42,.72,day);key.intensity=lerp(.4,.85,day);key.color.setRGB(lerp(.75,1,day),lerp(.8,.86,day),lerp(1,.66,day));
