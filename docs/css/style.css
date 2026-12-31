@@ -64,6 +64,29 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid #fff; outline-offs
 #start:active, #again:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--red-dark); }
 #start:disabled { background: #6b5a55; box-shadow: none; font-size: 18px; }
 
+/* 作者フォロー。表記と形は他のゲーム（ズゴゴ掃除機など）と揃える */
+.follow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 40px;
+  margin: 14px auto 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.follow svg { width: 14px; height: 14px; fill: currentColor; flex: none; }
+.follow:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+#result .follow { margin-top: 10px; min-height: 36px; }
+
 /* ---- プレイ中の表示 ---- */
 #hud {
   position: fixed;
@@ -125,7 +148,7 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid #fff; outline-offs
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 9vh 20px;
+  padding: 9vh 20px max(66px, 7vh);
   text-align: center;
   pointer-events: none;
 }
@@ -136,7 +159,7 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid #fff; outline-offs
 }
 #title p {
   margin: 0 auto 14px;
-  font-size: 17px;
+  font-size: clamp(13px, 4.2vw, 17px);
   background: #2b1712e6;
   border-radius: 18px;
   padding: 9px 18px;
@@ -145,17 +168,6 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid #fff; outline-offs
 }
 
 /* ---- 結果 ---- */
-/* タワーの横に立つ、高さ比べの絵。白いふちで背景から浮かせる */
-#picture {
-  position: fixed;
-  object-fit: contain;
-  object-position: right bottom;
-  pointer-events: none;
-  transform-origin: bottom;
-  filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff);
-  animation: stand .45s .7s cubic-bezier(.3, 1.6, .5, 1) backwards;
-}
-@keyframes stand { from { transform: scale(.6, 0); } }
 #result {
   position: fixed;
   left: 50%;
@@ -182,6 +194,6 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid #fff; outline-offs
 #share { background: #111; color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
-  #result, #picture { animation: none; }
+  #result { animation: none; }
   #start, #again { transform: none !important; }
 }

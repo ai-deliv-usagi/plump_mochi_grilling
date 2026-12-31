@@ -55,9 +55,9 @@ docs/               公開するファイル一式
       garden.js       木、鳥居、縁側、門松
       konro.js        コンロの形、火、壊れ方
       effects.js      かけら、炎、煙、湯気
+      exhibit.js      高さ比べの立て看板
       camera.js       カメラの構図
     ui/             画面の文字と音
-      picture.js      高さ比べの絵をタワーの横に立たせる
       hud.js          スコア、コンロの状態、結果、Xシェア
       audio.js        効果音
 ```

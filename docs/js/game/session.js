@@ -5,12 +5,16 @@ import { game, isEnding } from '../core/state.js';
 import { approach, clamp, ease } from '../core/utils.js';
 import { camera, snapCamera, updateCamera } from '../scene/camera.js';
 import { clearParticles, updateParticles, updateSteam } from '../scene/effects.js';
+import { hideExhibit, setPanelTop, showExhibit, updateExhibit } from '../scene/exhibit.js';
 import { resetKadomatsu, straightenKadomatsu } from '../scene/garden.js';
 import { hideKonro, updateFire } from '../scene/konro.js';
 import { updateDaylight } from '../scene/sky.js';
 import { playBell, setSizzle, unlockAudio } from '../ui/audio.js';
-import { hideFlash, showEndScreen, showHeight, showPlayScreen, showResultScreen } from '../ui/hud.js';
+import {
+  hideFlash, prepareResult, resultPanelTop, showEndScreen, showHeight, showPlayScreen, showResultScreen,
+} from '../ui/hud.js';
 import { announceBoss, removeBoss, spawnBoss, takeBoss, updateBoss } from './boss.js';
+import { compareHeight } from './compare.js';
 import {
   clearGrillToTower, placeFirstMochi, resetGrill, slotAt, supplyMochi, takeMochi, updateGrill, updateGrowth,
 } from './grill.js';
@@ -32,6 +36,7 @@ function reset() {
   clearParticles();
   restoreLives();
   resetKadomatsu();
+  hideExhibit();
   Object.assign(game, {
     phase: 'normal', phaseTime: 0, time: 0, bossDone: false, endTime: 0, total: 0, shownTotal: 0, streak: 0, growth: 1, round: 1,
   });
@@ -66,13 +71,19 @@ function finishPlay() {
   game.shownTotal = 0;
   game.shake = 0;
   showEndScreen();
+  const thing = compareHeight(game.total);
+  prepareResult(game.total, thing);
+  showExhibit(thing, game.total, resultPanelTop());
   playBell();
 }
 
 function showResult() {
   game.screen = 'result';
-  showResultScreen(game.total);
+  showResultScreen();
 }
+addEventListener('resize', () => {
+  if (isEnding()) setPanelTop(resultPanelTop());
+});
 
 // 爆発と終わりの演出は、タップで結果画面まで飛ばせる
 function skipToResult() {
@@ -125,6 +136,7 @@ function updatePhase(dt) {
 function updateEnding(dt) {
   game.endTime += dt;
   if (game.screen === 'result') updateWobble(dt);
+  updateExhibit(dt);
   const mikanAt = climbTime() + 0.2;
   if (game.screen === 'end') game.shownTotal = game.total * ease(clamp((game.endTime - 0.2) / climbTime()));
   if (game.endTime > mikanAt) dropMikan(game.endTime - mikanAt, dt);
