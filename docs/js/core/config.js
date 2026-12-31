@@ -25,7 +25,7 @@ export const FREE_BURSTS = 1; // コンロが壊れずに済む、最初の破�
 
 // ---- 結果画面 ----
 export const RESULT_LOCK = 0.8; // 出てからボタンが効くまでの秒数（連打の誤タップよけ）
-export const SHARE_URL = ''; // Xシェアの文に付けるURL。空なら付かない
+export const SHARE_URL = 'https://ai-deliv-usagi.github.io/plump_mochi_grilling/'; // Xシェアの文に付けるURL。空なら付かない
 export const RIVALS = [ // [高さm, 名前]。低い順に並べる
   [0.3, '猫'],
   [1, 'ポスト'],
