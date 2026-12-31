@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="200" viewBox="0 0 92 200">
+  <path d="M26 74Q44 62 62 74L74 200H16Z" fill="#7fbfa4"/>
+  <path d="M50 72Q58 70 62 74L74 200H52Z" fill="#5b9c84"/>
+  <path d="M34 82L28 196M44 80L42 196M54 120L58 196" fill="none" stroke="#4c8872" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 92Q52 106 66 92L70 110Q48 122 28 106Z" fill="#93cfb5"/>
+  <path d="M30 80L18 38" fill="none" stroke="#7fbfa4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="10" y="24" width="14" height="14" rx="2" fill="#5b9c84" />
+  <path d="M8 24H26L22 30H12Z" fill="#4c8872"/>
+  <path d="M17 0C28 10 24 24 17 24C10 24 6 12 17 0" fill="#f5b52e"/>
+  <path d="M17 10C21 16 20 23 17 23C14 23 13 16 17 10" fill="#fff0a0"/>
+  <rect x="60" y="92" width="18" height="28" rx="2" fill="#93cfb5" transform="rotate(12 69 106)"/>
+  <rect x="38" y="58" width="12" height="14" rx="0" fill="#5b9c84" />
+  <ellipse cx="44" cy="52" rx="12" ry="15" fill="#93cfb5"/>
+  <path d="M44 36L44 24M35 38L29 28M53 38L59 28M29 44L20 38M59 44L68 38" fill="none" stroke="#7fbfa4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 46Q44 32 58 46L56 40Q44 30 32 40Z" fill="#5b9c84"/>
+  <path d="M39 52H41M47 52H49M41 60H47" fill="none" stroke="#3f7360" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

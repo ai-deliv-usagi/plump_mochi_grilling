@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>プクプク餅焼き</title>
+<meta name="claude:search" content="元日の朝、縁側の七輪で餅を焼く3Dブラウザゲーム。ふくらんだ餅を破裂する前にタップして取り、積み上げた餅タワーの高さを競う。焼ける速さはどんどん上がり、途中で巨大な大餅も現れる。破裂のたびに七輪が壊れ、最後は大爆発して終わる。Japanese New Year mochi grilling game, press-your-luck timing arcade.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="canvas" aria-label="七輪の上で餅が焼けている"></canvas>
+<div id="flash"></div>
+
+<div id="hud" hidden>
+  <div id="height" class="big">0cm</div>
+  <div id="konro"></div>
+</div>
+
+<div id="title">
+  <h1 class="big">プクプク<br>餅焼き</h1>
+  <div>
+    <p>ふくらんだ餅をタップして、高く積もう。<br>コンロが爆発するまで！</p>
+    <button id="start" disabled>炭をおこし中…</button>
+    <a class="follow" href="https://x.com/intent/follow?screen_name=ai_deliv_usagi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.5 22H3.4l7.3-8.3L1 2h6.3l4.4 5.8zm-1.1 18h1.7L6.3 3.9H4.5z"/></svg>作者 @ai_deliv_usagi をフォロー</a>
+  </div>
+</div>
+
+<div id="result" hidden>
+  <div id="score" class="big"></div>
+  <p><span id="comparison"></span> <span id="best"></span></p>
+  <button id="again">もう一回</button>
+  <div id="extras">
+    <button id="wobble">グラグラさせる</button>
+    <a id="share" class="btn" target="_blank" rel="noopener">シェア</a>
+  </div>
+  <a class="follow" href="https://x.com/intent/follow?screen_name=ai_deliv_usagi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.5 22H3.4l7.3-8.3L1 2h6.3l4.4 5.8zm-1.1 18h1.7L6.3 3.9H4.5z"/></svg>作者 @ai_deliv_usagi をフォロー</a>
+</div>
+
+<button id="mute" aria-pressed="false">音 オン</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

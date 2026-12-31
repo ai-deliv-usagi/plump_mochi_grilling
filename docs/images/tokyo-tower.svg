@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="200" viewBox="0 0 104 200">
+  <rect x="50.5" y="0" width="3" height="30" rx="0" fill="#e8472b" />
+  <rect x="49" y="28" width="6" height="22" rx="0" fill="#fff6ee" />
+  <path d="M48 48H56L60 92H44Z" fill="#e8472b"/>
+  <path d="M44 92H60L61 100H43Z" fill="#fff6ee"/>
+  <path d="M48 60L57 72M56 60L46 76M46 78L59 90" fill="none" stroke="#fff6ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="41" y="84" width="22" height="9" rx="2" fill="#f4f6f8" />
+  <path d="M43 100H61C66 144 80 178 102 200H82C74 188 66 182 52 182C38 182 30 188 22 200H2C24 178 38 144 43 100" fill="#e8472b"/>
+  <path d="M39.5 124H64.500L67.500 138H36.500ZM28.500 162H75.500L83 176H21Z" fill="#fff6ee"/>
+  <rect x="33" y="112" width="38" height="13" rx="3" fill="#f4f6f8" />
+  <rect x="33" y="117" width="38" height="4" rx="0" fill="#6b8ea3" />
+  <path d="M44 142L60 158M60 142L44 158M34 178L48 164M70 178L56 164" fill="none" stroke="#b92f1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 200C36 188 44 184 52 184C60 184 68 188 70 200Z" fill="#d8dde0"/>
+</svg>
