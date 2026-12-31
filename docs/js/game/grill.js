@@ -1,10 +1,8 @@
 // 網の上の普通の餅。並べる、ふくらませる、取る、破裂する。
-import {
-  BOSS_AT, COOK_TIME, EASY_SPEED, EASY_TIME, GROWTH_MAX, GROWTH_STEP, MIN_PUFF, PLATES, SPEED_UP,
-} from '../core/config.js';
+import { BOSS_AT, COOK_TIME, GROWTH_MAX, GROWTH_STEP, MIN_PUFF, PLATES, SPEED, WARNING_HEAT } from '../core/config.js';
 import { THREE, addMesh, scene } from '../core/renderer.js';
 import { game } from '../core/state.js';
-import { approach, calm, clamp, lerp, rnd } from '../core/utils.js';
+import { approach, calm, clamp, follow, lerp, rnd } from '../core/utils.js';
 import { scatterCrumbs } from '../scene/effects.js';
 import { NET_Y } from '../scene/konro.js';
 import { tone } from '../ui/audio.js';
@@ -60,12 +58,14 @@ export function supplyMochi(dt) {
   const free = game.slots.filter((slot) => !slot.mochi);
   free.sort((a, b) => room(b) - room(a) + rnd(-1, 1));
   placeMochi(free[0]);
-  nextIn = lerp(0.5, 0.25, game.time / BOSS_AT);
+  nextIn = Math.max(0.1, lerp(0.5, 0.25, game.time / BOSS_AT));
 }
 
 // ---- 焼け具合 ----
 const puffOf = (mochi) => clamp((mochi.heat - 0.28) / 0.72); // ふくらみ 0〜1
-const warningOf = (mochi) => mochi.warning * Math.max(0.5, 1 - 0.06 * (game.round - 1));
+// 破裂の何秒前から「ギリ！」か。速いときも、ふくらみの終わりぎわだけにする
+const warningOf = (mochi) =>
+  Math.min(mochi.warning * Math.max(0.5, 1 - 0.06 * (game.round - 1)), WARNING_HEAT / mochi.nowSpeed);
 const isWarning = (mochi) => mochi.timeLeft <= warningOf(mochi);
 
 export function updateGrill(dt) {
@@ -91,13 +91,13 @@ function cook(slot, mochi, dt) {
     mochi.group.position.set(slot.x, NET_Y + mochi.drop ** 2 * 3, slot.z);
   }
 
-  const easy = playing ? lerp(EASY_SPEED, 1, clamp(time / EASY_TIME)) : 1;
-  const speed = mochi.speed * (1 + (SPEED_UP * time) / BOSS_AT) * easy;
+  const speed = mochi.speed * (playing ? follow(SPEED, time) : 1);
   mochi.heat += dt * speed;
   if (screen === 'title') mochi.heat = Math.min(mochi.heat, 0.8);
   // 破裂直後のスロー中は、続けて破裂しないように手前で待たせる
   const waitAt = 1 - speed * 0.35;
   if (game.slowTime > 0 && mochi.heat > waitAt) mochi.heat = Math.max(mochi.heat - dt * speed, waitAt);
+  mochi.nowSpeed = speed;
   mochi.timeLeft = (1 - mochi.heat) / speed;
 
   const puff = puffOf(mochi);

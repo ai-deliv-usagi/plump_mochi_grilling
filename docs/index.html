@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>プクプク餅焼き</title>
-<meta name="claude:search" content="元日の朝、縁側の七輪で餅を焼く3Dブラウザゲーム。ふくらんだ餅を破裂する前にタップして取り、積み上げた餅タワーの高さを競う。60秒勝負で、最後の10秒は巨大な大餅との一騎打ち。破裂のたびに七輪が壊れ、3回で大爆発して終わる。Japanese New Year mochi grilling game, press-your-luck timing arcade.">
+<meta name="claude:search" content="元日の朝、縁側の七輪で餅を焼く3Dブラウザゲーム。ふくらんだ餅を破裂する前にタップして取り、積み上げた餅タワーの高さを競う。焼ける速さはどんどん上がり、途中で巨大な大餅も現れる。破裂のたびに七輪が壊れ、最後は大爆発して終わる。Japanese New Year mochi grilling game, press-your-luck timing arcade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -14,16 +14,13 @@
 
 <div id="hud" hidden>
   <div id="height" class="big">0cm</div>
-  <div id="status">
-    <div id="timer" class="big"><span id="seconds">60</span><small>秒</small></div>
-    <div id="konro"></div>
-  </div>
+  <div id="konro"></div>
 </div>
 
 <div id="title">
   <h1 class="big">プクプク<br>餅焼き</h1>
   <div>
-    <p>ふくらんだ餅をタップして、高く積もう。<br>3回破裂したらコンロが爆発！</p>
+    <p>ふくらんだ餅をタップして、高く積もう。<br>コンロが爆発するまで！</p>
     <button id="start" disabled>炭をおこし中…</button>
   </div>
 </div>

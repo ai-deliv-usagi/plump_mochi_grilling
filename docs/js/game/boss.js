@@ -1,4 +1,4 @@
-// 締めの大餅。いつ破裂するかは毎回変わり、途中でフェイントの震えも入る。
+// 途中で1回だけ出る大餅。いつ破裂するかは毎回変わり、途中でフェイントの震えも入る。
 import { BOSS_GROW } from '../core/config.js';
 import { scene } from '../core/renderer.js';
 import { game } from '../core/state.js';

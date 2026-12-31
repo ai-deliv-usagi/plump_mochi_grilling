@@ -1,5 +1,6 @@
-// 1回のプレイの流れ。開始 → 普通の餅 → 大餅 → 終わりの演出 → 結果。
-import { BOSS_AT, LIVES, TIME_LIMIT } from '../core/config.js';
+// 1回のプレイの流れ。開始 → 普通の餅（途中で大餅が1回）→ 爆発 → 終わりの演出 → 結果。
+// 終わるのはコンロが爆発したときだけ。
+import { BOSS_AT, DAWN_AT, LIVES } from '../core/config.js';
 import { game, isEnding } from '../core/state.js';
 import { approach, clamp, ease } from '../core/utils.js';
 import { camera, snapCamera, updateCamera } from '../scene/camera.js';
@@ -8,7 +9,7 @@ import { resetKadomatsu, straightenKadomatsu } from '../scene/garden.js';
 import { hideKonro, updateFire } from '../scene/konro.js';
 import { updateDaylight } from '../scene/sky.js';
 import { playBell, setSizzle, unlockAudio } from '../ui/audio.js';
-import { hideFlash, showEndScreen, showHeight, showPlayScreen, showResultScreen, showTime } from '../ui/hud.js';
+import { hideFlash, showEndScreen, showHeight, showPlayScreen, showResultScreen } from '../ui/hud.js';
 import { announceBoss, removeBoss, spawnBoss, takeBoss, updateBoss } from './boss.js';
 import {
   clearGrillToTower, placeFirstMochi, resetGrill, slotAt, supplyMochi, takeMochi, updateGrill, updateGrowth,
@@ -30,7 +31,7 @@ function reset() {
   restoreLives();
   resetKadomatsu();
   Object.assign(game, {
-    phase: 'normal', phaseTime: 0, time: 0, endTime: 0, total: 0, shownTotal: 0, streak: 0, growth: 1, round: 1,
+    phase: 'normal', phaseTime: 0, time: 0, bossDone: false, endTime: 0, total: 0, shownTotal: 0, streak: 0, growth: 1, round: 1,
   });
 }
 
@@ -51,11 +52,10 @@ export function startPlay() {
 }
 
 function finishPlay() {
-  const exploded = game.lives <= 0;
   clearParticles();
   hideFlash();
   restoreLives(); // 傾きやヒビを残さない
-  if (exploded) hideKonro();
+  hideKonro();
   resetKadomatsu();
   landAllFlying();
   resetGrill();
@@ -100,22 +100,23 @@ function setPhase(phase) {
 }
 
 function updatePhase(dt) {
-  game.time += dt;
+  if (game.phase === 'normal') game.time += dt;
   game.phaseTime += dt;
   game.round = 1 + Math.floor(game.time / 12);
   if (game.phase === 'normal') {
-    if (game.time < BOSS_AT) {
+    if (game.bossDone || game.time < BOSS_AT) {
       supplyMochi(dt);
     } else {
       clearGrillToTower();
       announceBoss();
+      game.bossDone = true;
       setPhase('calm');
     }
   } else if (game.phase === 'calm' && game.phaseTime > 0.9) {
     spawnBoss();
     setPhase('boss');
   } else if (game.phase === 'after' && game.phaseTime > 1.3) {
-    finishPlay();
+    setPhase('normal');
   }
 }
 
@@ -132,7 +133,7 @@ function updateBackground(dt) {
   const playing = screen === 'play';
   let goal = 1;
   if (screen === 'title') goal = TITLE_DAYLIGHT;
-  else if (playing || screen === 'boom') goal = (time / TIME_LIMIT) * 0.95;
+  else if (playing || screen === 'boom') goal = Math.min(1, time / DAWN_AT) * 0.95;
   daylight += (goal - daylight) * approach(playing ? 3 : 0.7, dt);
   updateDaylight(daylight);
 
@@ -167,7 +168,6 @@ export function update(realDt) {
   if (isEnding()) updateEnding(realDt);
   if (game.screen === 'play') {
     game.shownTotal += (game.total - game.shownTotal) * approach(12, realDt);
-    showTime(game.time);
   }
   showHeight(game.shownTotal);
   updateBackground(realDt);

@@ -1,5 +1,5 @@
 // 画面の文字とボタンの表示。ゲームの状態は変えない。
-import { RESULT_LOCK, RIVALS, SHARE_URL, TIME_LIMIT } from '../core/config.js';
+import { RESULT_LOCK, RIVALS, SHARE_URL } from '../core/config.js';
 import { THREE } from '../core/renderer.js';
 import { $, calm, clamp, formatHeight, storage } from '../core/utils.js';
 import { camera } from '../scene/camera.js';
@@ -37,12 +37,6 @@ export const clearPops = () => document.querySelectorAll('.pop').forEach((pop) =
 // ---- プレイ中 ----
 export const showHeight = (cm) => { $('height').textContent = formatHeight(cm); };
 
-export function showTime(time) {
-  const left = Math.max(0, Math.ceil(TIME_LIMIT - time));
-  $('seconds').textContent = left;
-  $('timer').classList.toggle('hot', left <= 10);
-}
-
 export function showLives(lives) {
   $('konro').textContent = `コンロ ${KONRO_NAMES[lives]}`;
   $('konro').classList.toggle('hot', lives <= 1);
@@ -57,13 +51,13 @@ export const hideFlash = () => { $('flash').style.opacity = 0; };
 // ---- 画面の切り替え ----
 export function showPlayScreen() {
   $('title').hidden = $('result').hidden = true;
-  $('hud').hidden = $('mute').hidden = $('status').hidden = false;
+  $('hud').hidden = $('mute').hidden = $('konro').hidden = false;
   $('start').blur();
   $('again').blur();
 }
 
 export function showEndScreen() {
-  $('status').hidden = true;
+  $('konro').hidden = true;
   clearPops();
 }
 

@@ -8,6 +8,15 @@ export const ease = (t) => t * t * (3 - 2 * t);
 // フレームレートに関係なく、同じ速さで目標へ近づけるための係数
 export const approach = (speed, dt) => 1 - Math.exp(-dt * speed);
 
+// [[x, y], ...] の折れ線をたどる。最後の点より先は、最後の傾きのまま伸ばす
+export function follow(points, x) {
+  let i = 1;
+  while (i < points.length - 1 && x > points[i][0]) i++;
+  const [x0, y0] = points[i - 1];
+  const [x1, y1] = points[i];
+  return lerp(y0, y1, (x - x0) / (x1 - x0));
+}
+
 // 「視差効果を減らす」設定の人には、揺れや点滅を抑える
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 

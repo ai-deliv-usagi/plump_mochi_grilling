@@ -10,8 +10,8 @@ import { playBurst, playExplosion, tone } from '../ui/audio.js';
 import { popCenter, showFlash, showLives } from '../ui/hud.js';
 import { disposeMochi } from './mochi.js';
 
-const EXPLOSION_TIME = 1.6; // 爆発を見せる秒数
-const SKIP_AFTER = 0.45; // 連打の勢いで飛ばさないための間
+const EXPLOSION_TIME = 1.1; // 爆発を見せる秒数
+const SKIP_AFTER = 0.35; // 連打の勢いで飛ばさないための間
 let explosionTime = 0;
 
 export function showKonro() {

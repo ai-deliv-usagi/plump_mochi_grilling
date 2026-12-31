@@ -46,7 +46,7 @@ let jolt = 0; // 積んだときの揺れ
 export const lastPiece = () => stack[stack.length - 1];
 export const towerHeight = () => stack.reduce((sum, piece) => sum + piece.cm * 0.1, 0);
 // 終わりの演出で、カメラが下から上まで登る秒数
-export const climbTime = () => clamp(0.5 + towerHeight() * 0.009, 0.6, 2.4);
+export const climbTime = () => clamp(0.5 + towerHeight() * 0.006, 0.6, 1.5);
 
 // ---- 餅を取ってから積むまで ----
 // squash: 積んだときに高さを縮める割合。delay: 飛び始めるまでの間（0〜）

@@ -1,15 +1,19 @@
 // 難易度やバランスを変えるときは、まずここを触る。
 
-// ---- 時間 ----
-export const TIME_LIMIT = 60; // 制限時間（秒）
-export const BOSS_AT = 50; // 大餅の準備に入る時刻（秒）
+// ---- 難しさの上がり方 ----
+// 秒数は普通の餅を焼いている時間（大餅の間は止まる）。画面には出さない。
+export const PLATES = [[0, 2], [7, 3], [20, 4], [44, 5], [54, 6]]; // [秒, 同時に焼く数]。最大6
+export const SPEED = [ // [秒, 焼ける速さ]。間はなめらかにつなぎ、最後の後も同じ勢いで上がり続ける
+  [0, 0.2], [6, 0.52], [12, 0.91], [18, 1.36], // 序盤の猶予
+  [40, 1.8],
+  [50, 3], [60, 5], // ここから一気に速くなり、いずれ爆発する
+];
+export const BOSS_AT = 40; // 大餅が1回だけ出る秒数
+export const DAWN_AT = 55; // 日の出の景色になる秒数
 
 // ---- 普通の餅 ----
-export const PLATES = [[0, 2], [7, 3], [20, 4]]; // [開始秒, 同時に焼く数]
-export const COOK_TIME = 4.2; // 破裂するまでの基本の秒数
-export const SPEED_UP = 1; // 終盤にどれだけ速くなるか（1で約2倍）
-export const EASY_TIME = 18; // 開始からこの秒数までは、ゆっくり焼ける
-export const EASY_SPEED = 0.2; // 開始直後の焼ける速さ（1でふつう）
+export const COOK_TIME = 4.2; // 速さ1のとき、破裂するまでの秒数
+export const WARNING_HEAT = 0.42; // 「ギリ！」になるのは、焼け具合の最後のこの割合だけ（0〜1）
 export const MIN_PUFF = 0.35; // これよりふくらんでいない餅は取れない（0〜1）
 
 // ---- 「ギリ！」を続けたときの巨大化 ----
@@ -17,7 +21,7 @@ export const GROWTH_STEP = 0.22; // 1回ごとに増える量
 export const GROWTH_MAX = 7; // 上限（倍）
 
 // ---- 大餅 ----
-export const BOSS_GROW = 7.5; // ふくらむ速さ
+export const BOSS_GROW = 8.7; // ふくらむ速さ
 
 // ---- ライフ ----
 export const LIVES = 3; // 爆発するまでの破裂回数。コンロの壊れ方は3回前提

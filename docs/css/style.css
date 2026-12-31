@@ -75,10 +75,6 @@ button:focus-visible, .btn:focus-visible { outline: 3px solid #fff; outline-offs
   text-shadow: 0 2px 0 #0007, 0 0 14px #0006;
 }
 #height { font-size: clamp(30px, 9vw, 60px); white-space: nowrap; }
-#status { display: grid; justify-items: end; gap: 4px; }
-#timer { font-size: clamp(30px, 8vw, 50px); white-space: nowrap; }
-#timer small { font: 900 20px/1 var(--font-text); margin-left: 3px; }
-#timer.hot { color: var(--yellow); }
 #konro {
   font-size: 17px;
   font-weight: 900;

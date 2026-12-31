@@ -4,9 +4,9 @@ import { FREE_BURSTS, LIVES } from './config.js';
 // 1つのファイルでしか使わない値は、そのファイルの中に置く。
 export const game = {
   screen: 'title', // title → play → (boom) → end → result
-  phase: 'normal', // プレイ中の流れ: normal → calm → boss → after
+  phase: 'normal', // プレイ中の流れ: normal → calm → boss → after → normal
   phaseTime: 0, // 今のphaseに入ってからの秒数
-  time: 0, // プレイ開始からの秒数
+  time: 0, // 普通の餅を焼いた秒数。難しさはこれで決まる
   endTime: 0, // 終わりの演出に入ってからの秒数
   clock: 0, // ページを開いてからの秒数（揺れなどの演出用）
 
@@ -20,6 +20,7 @@ export const game = {
 
   slots: [], // 網の上の6か所。slot.mochi に焼いている餅が入る
   boss: null, // 大餅
+  bossDone: false, // 大餅がもう出たか
   flying: [], // タワーへ飛んでいる餅
 
   slowTime: 0, // 破裂直後のスローの残り秒数
