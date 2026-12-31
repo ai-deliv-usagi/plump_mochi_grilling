@@ -23,8 +23,9 @@ button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3p
 #hud{position:fixed;inset:14px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 0 #0007,0 0 14px #0006}
 #cm{font-size:clamp(38px,11vw,64px)}
 #right{display:grid;justify-items:end;gap:4px}
-#sec{font-size:clamp(34px,9vw,52px)}
-#sec.hot{color:#ffd23c}
+#secs{font-size:clamp(34px,9vw,52px)}
+#secs small{font-size:.5em;margin-left:2px}
+#secs.hot{color:#ffd23c}
 #left{font-size:15px;background:#0007;border-radius:99px;padding:5px 14px;text-shadow:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
 #left.hot{background:var(--red)}
@@ -35,16 +36,16 @@ button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3p
 </style>
 <canvas id="c" aria-label="七輪の上で餅が焼けている"></canvas>
 <div id="flash"></div>
-<div id="hud" hidden><div id="cm" class="big">0cm</div><div id="right"><div id="sec" class="big">60</div><div id="left"></div></div></div>
+<div id="hud" hidden><div id="cm" class="big">0cm</div><div id="right"><div class="big" id="secs"><span id="sec">60</span><small>秒</small></div><div id="left"></div></div></div>
 <style>
 #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9vh 20px 9vh;text-align:center;pointer-events:none}
 #start h1{margin:0;font-size:clamp(44px,14vw,84px);font-weight:400;text-shadow:0 4px 0 #7a1a10,0 0 24px #0008}
-#start p{margin:0 auto 14px;font-size:17px;background:#2b1712e6;border-radius:99px;padding:7px 18px;width:max-content;max-width:100%}
+#start p{margin:0 auto 14px;font-size:17px;background:#2b1712e6;border-radius:18px;padding:9px 18px;width:max-content;max-width:100%}
 #go,#again{background:var(--red);color:#fff;font-size:26px;min-height:64px;padding:10px 48px;box-shadow:0 5px 0 #7a1a10;pointer-events:auto}
 #go:active,#again:active{transform:translateY(4px);box-shadow:0 1px 0 #7a1a10}
 #go:disabled{background:#6b5a55;box-shadow:none;font-size:18px}
 </style>
-<div id="start"><h1 class="big">プクプク<br>餅焼き</h1><div><p>ふくらんだ餅をタップ。破裂する前に。</p><button id="go" class="big" disabled>炭をおこし中…</button></div></div>
+<div id="start"><h1 class="big">プクプク<br>餅焼き</h1><div><p>ふくらんだ餅をタップして、高く積もう。<br>3回破裂したらコンロが爆発！</p><button id="go" class="big" disabled>炭をおこし中…</button></div></div>
 <style>
 #end{position:fixed;left:50%;bottom:max(20px,3vh);translate:-50% 0;width:min(400px,calc(100% - 32px));background:var(--paper);color:var(--ink);border-radius:22px;padding:20px 18px;text-align:center;box-shadow:0 8px 0 #0004;animation:up .4s ease-out}
 @keyframes up{from{transform:translateY(60px);opacity:0}}
@@ -203,21 +204,23 @@ function burst(s){const v=s.m;s.m=null;const p=v.g.position.clone();p.y+=v.cm*.0
  for(const o of slots)if(o.m){const dx=o.x-s.x,dz=o.z-s.z,d=Math.hypot(dx,dz)||1;o.m.dx+=dx/d*.5/d;o.m.dz+=dz/d*.5/d}
  hurt(p)}
 function burstBoss(){const v=boss;boss=null;const p=v.g.position.clone();p.y+=v.cm*.04;splat(p,70,4,true);kill(v);center('パァァン！',clamp(innerWidth*.15,50,100),'#ff6a4a');phase='after';pt0=0;hurt(p)}
-function take(s){const v=s.m;if(!v||v.drop>0||st!=='play')return;s.m=null;const u=uOf(v.h),hot=v.left<=windowOf(v),p=v.g.position.clone();p.y+=v.cm*.1;made++;
+function take(s){const v=s.m;if(!v||v.drop>0||st!=='play')return;const u=uOf(v.h);if(u<.35){const q=v.g.position.clone();q.y+=.5;pop('カチカチ',q,24,'#b9c6ff');tone(200,150,.08,.4,'square');v.drop=calm?0:.22;return}s.m=null;v.ky=u;const hot=v.left<=windowOf(v),p=v.g.position.clone();p.y+=v.cm*.1;made++;
  if(hot){streak++;giri++;pop(streak>1?`ギリ！×${streak}`:'ギリ！',p,clamp(30+streak*1.6,30,58),'#ffd23c');tone(420*2**(Math.min(streak,18)/12),900*2**(Math.min(streak,18)/12),.16,.45,'triangle')}
- else if(u<.3){streak=0;pop('カチカチ',p,26,'#b9c6ff');tone(200,150,.08,.4,'square')}
  else{pop('ぷくっ',p,26,'#fff');tone(330,560,.12,.4,'triangle')}
  v.from=v.g.position.clone();v.f=0;v.brown=clamp(v.h*1.25);flying.push(v)}
 const topY=()=>stack.reduce((a,q)=>a+q.cm*.1,0);
-function land(v){S.remove(v.g);const y=topY();v.g.position.set(rnd(-.1,.1),y,rnd(-.08,.08));v.g.rotation.set(0,rnd(0,6),0);v.y=y;v.kx=Math.min(1,(v.big?3:1.9)/v.bub.scale.x);pile.add(v.g);stack.push({v,cm:v.cm});total+=v.cm;v.sq=1;v.body.color.copy(white).lerp(cream,.6);bump=v.big?1.6:.6;if(v.big){shake=.35;tone(120,45,.35,.9)}v.g.traverse(o=>{o.castShadow=false})}
+function land(v){S.remove(v.g);const y=topY();v.g.position.set(rnd(-.1,.1),y,rnd(-.08,.08));v.g.rotation.set(0,rnd(0,6),0);v.y=y;v.kx=Math.min(1,(v.big?3:1.9)/v.bub.scale.x);pile.add(v.g);v.ky=v.ky||1;v.cm*=v.ky;stack.push({v,cm:v.cm});total+=v.cm;v.sq=1;v.body.color.copy(white).lerp(cream,.6);bump=v.big?1.6:.6;if(v.big){shake=.35;tone(120,45,.35,.9)}v.g.traverse(o=>{o.castShadow=false})}
 function reset(){for(const s of slots){if(s.m)kill(s.m);s.m=null;s.wait=0}for(const v of flying)kill(v);flying=[];if(boss){kill(boss);boss=null}for(const o of balls)S.remove(o);balls=[];lives=LIVES;damage();scorch.visible=false;slow=0;maxH=0;for(const k of kados){k.position.set(k.side*4.3,-1.5,-4.6);k.rotation.set(0,0,0)}for(const q of stack)pile.remove(q.v.g);stack=[];mikan.visible=false;t=total=shown=streak=made=giri=0;mult=1;sink=0;endT=0;tower.position.y=-1.5;}
-function begin(){audio();reset();st='play';round=1;phase='norm';gap=0;day=0;$('start').hidden=$('end').hidden=true;$('hud').hidden=$('mute').hidden=$('right').hidden=false;$('go').blur();$('again').blur();bell()}
-function finish(){st='end';endT=0;for(const v of flying)land(v);flying=[];for(const s of slots)if(s.m){kill(s.m);s.m=null}$('right').hidden=true;document.querySelectorAll('.pop').forEach(e=>e.remove());bell();shown=0}
-function result(){st='result';const m=total/100,best=+(store.get('mochi-best')||0),rec=total>best;if(rec)store.set('mochi-best',total);const r=RIVALS.filter(a=>a[0]<=m).pop();const w=r?`${r[1]}より高い`:'もう少し焼こう';
+function begin(){audio();reset();st='play';round=1;phase='norm';gap=0;day=0;spawn(slots[0],.14);spawn(slots[2],0);$('start').hidden=$('end').hidden=true;$('hud').hidden=$('mute').hidden=$('right').hidden=false;$('go').blur();$('again').blur();bell()}
+function tidy(){const blown=lives<=0;for(const b of bits)S.remove(b);bits=[];for(const o of balls){S.remove(o);o.material.dispose()}balls=[];
+ lives=LIVES;damage();if(blown)for(const o of parts)o.visible=false;scorch.visible=false;shake=0;slow=0;$('flash').style.opacity=0;for(const k of kados){k.position.set(k.side*4.3,-1.5,-4.6);k.rotation.set(0,0,0)}}
+function skip(){if(st==='boom'&&boomT>.45)finish();else if(st!=='end')return;if(st==='end'){endT=panT()+2.2;sink=0;tower.position.y=-1.5;result();view();camP.copy(wantP);camL.copy(wantL)}}
+function finish(){tidy();st='end';endT=0;for(const v of flying)land(v);flying=[];for(const s of slots)if(s.m){kill(s.m);s.m=null}$('right').hidden=true;document.querySelectorAll('.pop').forEach(e=>e.remove());bell();shown=0}
+function result(){st='result';const m=total/100,best=+(store.get('mochi-best')||0),rec=Math.round(total)>Math.round(best);if(rec)store.set('mochi-best',total);const r=RIVALS.filter(a=>a[0]<=m).pop();const w=r?`${r[1]}より高い`:'もう少し焼こう';
  $('score').textContent=fmt(total);$('cmp').textContent=w+(rec?'　自己ベスト更新！':`　ベスト ${fmt(best)}`);$('hud').hidden=$('mute').hidden=true;
  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(`餅を${fmt(total)}積みました。${r?w+'。':''}\n#プクプク餅焼き${SHARE_URL?'\n'+SHARE_URL:''}`);$('end').hidden=false}
 const ray=new T.Raycaster(),pt=new T.Vector2();
-$('c').addEventListener('pointerdown',e=>{if(st!=='play')return;if(boss){takeBoss();return}pt.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(pt,cam);const L=[];for(const s of slots)if(s.m)s.m.g.traverse(o=>{if(o.s)L.push(o)});const h=ray.intersectObjects(L);if(h[0])take(h[0].object.s)});
+$('c').addEventListener('pointerdown',e=>{if(st!=='play'){skip();return}if(boss){takeBoss();return}pt.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(pt,cam);const L=[];for(const s of slots)if(s.m)s.m.g.traverse(o=>{if(o.s)L.push(o)});const h=ray.intersectObjects(L);if(h[0])take(h[0].object.s)});
 $('go').onclick=$('again').onclick=begin;
 $('mute').onclick=()=>{mute=!mute;store.set('mochi-mute',mute?'1':'0');if(out)out.gain.value=mute?0:.5;mlabel()};
 
@@ -226,18 +229,18 @@ const camP=new T.Vector3(),camL=new T.Vector3(),wantP=new T.Vector3(),wantL=new 
 function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?58:46;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 function view(){const tv=Math.tan(cam.fov*Math.PI/360);
- if(st==='end'||st==='result'){const H=topY()+1.5,a=ease(clamp((endT-.6)/panT())),b=st==='result'?ease(clamp((endT-panT()-1.7)/1.6)):0,y=H*a,X=tower.position.x,Z=tower.position.z,q=stack[stack.length-1],F=Math.min(H+3,q&&q.v.big?q.cm*.1+16:20),all=Math.max(9.5,F*.95/tv),d=lerp(9.5,all,b);
-  wantL.set(X-1*b,lerp(y,H+1.5-F*.75,b),Z);wantP.set(X-lerp(1.5,2,b),lerp(y+1,Math.max(.5,H-F*.6),b),Z+d);return}
+ if(st==='end'||st==='result'){const H=topY()+1.5,a=ease(clamp((endT-.2)/panT())),b=st==='result'?ease(clamp((endT-panT()-.7)/1.1)):0,y=H*a,X=tower.position.x,Z=tower.position.z,q=stack[stack.length-1],F=Math.min(H+3,q&&q.v.big?q.cm*.1+16:20),all=Math.max(9.5,F*.95/tv),d=lerp(9.5,all,b);
+  wantL.set(X-1*b,lerp(y,H+1.5-F*.75,b),Z);wantP.set(X-1*b,lerp(y+1,Math.max(.5,H-F*.6),b),Z+d);return}
  if(boss||phase==='after'&&pt0<.5&&st==='play'){const H=boss?boss.cm*.1:view.H||1,r=boss?boss.bub.scale.x:view.r||1;view.H=H;view.r=r;const e=Math.max(Math.max(8.5,3/(tv*cam.aspect)),(H+4)/(1.55*tv),r*1.25/(tv*cam.aspect));wantP.set(0,2+e*.27,e);wantL.set(0,H*.47+.6,0);return}
  const d=Math.max(9.6,3.25/(tv*cam.aspect))*(st==='boom'?1.35:1+.075*Math.max(0,maxH-1)),an=.5,pitch=cam.aspect<1?.27:.215;
  wantP.set(0,1.2+Math.sin(an)*d,Math.cos(an)*d);wantL.set(0,wantP.y-Math.sin(pitch)*10,wantP.z-Math.cos(pitch)*10)}
-const panT=()=>clamp(1.2+topY()*.03,1.5,4.5);
+const panT=()=>clamp(.5+topY()*.009,.6,2.4);
 
 function step(dt){clock+=dt;
  const real=dt;if(slow>0){slow-=dt;dt*=.3}
  if(st==='boom'){boomT+=real;$('flash').style.opacity=Math.max(0,(calm?.3:1)-boomT*2.2);const q=real*(boomT<.7?.35:1);
   for(const o of[...parts,...kados]){o.v.y-=15*q;o.position.addScaledVector(o.v,q);o.rotation.x+=o.w.x*q;o.rotation.y+=o.w.y*q;o.rotation.z+=o.w.z*q}
-  if(boomT>2.6)finish()}
+  if(boomT>1.6)finish()}
  if(st==='play'){t+=dt;gap-=dt;pt0+=dt;
   round=1+Math.floor(t/12);
   if(phase==='norm'){const n=slots.filter(q=>q.m).length;
@@ -260,7 +263,7 @@ function step(dt){clock+=dt;
  let mh=0;
  if(st==='play'||st==='title')for(const s of slots){const v=s.m;if(!v)continue;
   if(v.drop>0){v.drop=Math.max(0,v.drop-dt*4.5);v.g.position.set(s.x,1.1+v.drop**2*3,s.z)}
-  const rate=v.rate*(1+SPEEDUP*t/BOSS_AT);v.h+=dt*rate;v.left=(1-v.h)/rate;
+  const rate=v.rate*(1+SPEEDUP*t/BOSS_AT)*(st==='play'?lerp(.5,1,clamp(t/9)):1);v.h+=dt*rate;v.left=(1-v.h)/rate;
   if(st==='title'&&v.h>.8)v.h=.8;if(slow>0&&v.h>1-rate*.35){v.h=Math.max(v.h-dt*rate,1-rate*.35);v.left=(1-v.h)/rate}
   const u=uOf(v.h),hot=st==='play'&&v.left<=windowOf(v),k=hot?1-v.left/windowOf(v):0;
   v.cm=2.8+9.5*u*u*mult;mh=Math.max(mh,v.cm*.1);
@@ -278,22 +281,22 @@ function step(dt){clock+=dt;
  for(let i=bits.length;i--;){const b=bits[i];b.life-=dt;b.v.y-=16*dt;b.position.addScaledVector(b.v,dt);b.scale.setScalar(b.s0*clamp(b.life*3));if(b.life<=0){S.remove(b);bits.splice(i,1)}}
  // タワー
  bump*=Math.exp(-dt*3);const h=topY(),want=st==='play'||st==='boom'?Math.max(0,h-3.6):0;sink+=(want-sink)*(1-Math.exp(-dt*5));tower.position.y=-1.5-sink;
- for(const q of stack){const v=q.v;v.sq*=Math.exp(-dt*6);const up=v.y/Math.max(h,1);v.g.position.x=Math.sin(clock*1.5+v.y*.35)*.12*up+Math.sin(clock*16+v.y)*bump*.1*up;v.g.scale.set((1+v.sq*.3)*v.kx,1-v.sq*.35,(1+v.sq*.3)*v.kx);v.g.visible=st!=='play'&&st!=='boom'||v.y+q.cm*.1>sink-1}
+ for(const q of stack){const v=q.v;v.sq*=Math.exp(-dt*6);const up=v.y/Math.max(h,1);v.g.position.x=Math.sin(clock*1.5+v.y*.35)*.12*up+Math.sin(clock*16+v.y)*bump*.1*up;v.g.scale.set((1+v.sq*.3)*v.kx,(1-v.sq*.35)*v.ky,(1+v.sq*.3)*v.kx);v.g.visible=st!=='play'&&st!=='boom'||v.y+q.cm*.1>sink-1}
  // 終わりの演出
- if(st==='end'||st==='result'){const b=endT;endT+=dt;const p=panT()+.6;if(st==='end')shown=total*ease(clamp((endT-.6)/panT()));
+ if(st==='end'||st==='result'){const b=endT;endT+=dt;const p=panT()+.2;if(st==='end')shown=total*ease(clamp((endT-.2)/panT()));
   if(endT>p){mikan.visible=true;const f=clamp((endT-p)/.35);mikan.position.set(Math.sin(clock*1.5+h*.35)*.12,h-.05+(1-f*f)*6,0);if(f>=1&&(b-p)/.35<1){tone(500,250,.18,.6);bump=.8;shake=.15}}
-  if(st==='end'&&endT>p+.9)result()}
+  if(st==='end'&&endT>p+.5)result()}
  if(st==='play')shown+=(total-shown)*(1-Math.exp(-dt*12));
  $('cm').textContent=fmt(Math.max(0,shown));
  // 夜明け
- const goal=st==='title'?.42:st==='play'||st==='boom'?t/TIME*.95:1;day+=(goal-day)*(1-Math.exp(-dt*(st==='play'?3:.7)));if(st==='play'){const L=Math.max(0,Math.ceil(TIME-t));$('sec').textContent=L;$('sec').className=L<=10?'big hot':'big'}const i=day<.5?0:1,f=day<.5?day*2:day*2-1,K=['a','b','c'];K.forEach((k,j)=>skyU[k].value.copy(SKY[i][j]).lerp(SKY[i+1][j],f));
+ const goal=st==='title'?.42:st==='play'||st==='boom'?t/TIME*.95:1;day+=(goal-day)*(1-Math.exp(-dt*(st==='play'?3:.7)));if(st==='play'){const L=Math.max(0,Math.ceil(TIME-t));$('sec').textContent=L;$('secs').className=L<=10?'big hot':'big'}const i=day<.5?0:1,f=day<.5?day*2:day*2-1,K=['a','b','c'];K.forEach((k,j)=>skyU[k].value.copy(SKY[i][j]).lerp(SKY[i+1][j],f));
  stars.material.opacity=clamp(1-day*1.8);const sy=lerp(-14,30,day);sun.position.set(-14,sy,-215);glow.position.set(-17,sy*1.22,-262);glow.material.opacity=clamp(day*1.5);
  fujiM.color.setRGB(lerp(.16,1,day),lerp(.18,.86,day),lerp(.42,.9,day));hillM.color.copy(C('#141a40')).lerp(C('#5d7fa6'),day);
  snowM.color.copy(C('#5a66a8')).lerp(C('#dccfd2'),day);amb.intensity=lerp(.42,.72,day);key.intensity=lerp(.4,.85,day);key.color.setRGB(lerp(.75,1,day),lerp(.8,.86,day),lerp(1,.66,day));
  const fl=1+Math.sin(clock*9)*.06+Math.sin(clock*23)*.05,ht=st==='boom'||st==='end'||st==='result'?.15:1+(LIVES-lives)*.35;fire.intensity=1.5*fl*ht;for(const c of coals)c.material.emissiveIntensity=(.75+.35*Math.sin(clock*2.3+c.u))*ht;
  for(const s of steam){s.a+=dt*.45;if(s.a>1){s.a=0;s.position.set(rnd(-2.2,2.2),1.2,rnd(-1.2,1.2))}s.position.y=1.2+s.a*2.4;s.scale.setScalar(.4+s.a*1.4);s.material.opacity=.22*Math.sin(s.a*3.14)*(st==='end'||st==='result'||st==='boom'?0:1)}
  view();const k=1-Math.exp(-dt*(st==='end'?6:4));camP.lerp(wantP,k);camL.lerp(wantL,k);cam.position.copy(camP);shake=Math.max(0,shake-dt);if(!calm){cam.position.x+=rnd(-1,1)*shake*.5;cam.position.y+=rnd(-1,1)*shake*.5}cam.lookAt(camL);sky.position.copy(cam.position);stars.position.copy(cam.position)}
-reset();slots.forEach((s,i)=>spawn(s,[.18,.02,.27,.1,.22,.06][i]));view();camP.copy(wantP);camL.copy(wantL);
+reset();spawn(slots[0],.2);spawn(slots[2],.02);view();camP.copy(wantP);camL.copy(wantL);
 let last=performance.now();
 function loop(n){step(clamp((n-last)/1000,0,.05));last=n;R.render(S,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
